@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ภูตอักษร</title>
+<meta name="claude:search" content="เกมผจญภัยภาพพิกเซล 8 บิตแนวจับสัตว์ประหลาด เดินสำรวจโลกสี่พื้นที่ เจอภูตรากศัพท์ในพงหญ้า ต่อสู้ด้วยการตอบคำถามคำสมาสและคำสนธิ จับภูต หลอมรวมเป็นคำใหม่ และสู้เจ้าสำนักเพื่อเก็บเหรียญตรา เล่นได้ทั้งมือถือและคอม หน้าตาแบบเครื่องเกมยุคเก่า">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: เกมพิกเซลยุคเก่า สนุก อ่านง่าย
+   IDEA: ตลับเกมจับสัตว์ประหลาดยุค 8 บิต — โลกตารางพิกเซล กล่องข้อความดำขอบขาว
+   PICTURE: ฉากพิกเซลเต็มจอ ขยายแบบขอบคม HUD กล่องดำขอบขาวลอยทับ
+   COLOUR and TYPE: หมึกม่วงเข้ม #24203a, ขาวนวล #fff8e8, เหลือง #ffd23f, แดง #e5482f; Mitr
+   LAYOUT: เต็มจอ HUD มุมบน ปุ่มควบคุมมุมล่าง หน้าต่างลอยกลางจอ */
+:root{--ink:#24203a;--paper:#fff8e8;--line:#7a7ab0;--yel:#ffd23f;--red:#e5482f;--grn:#5cc45a;--mut:#c9c3ee}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#24203a;font-family:Mitr,"Noto Sans Thai",Tahoma,sans-serif;color:var(--paper);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:var(--paper);cursor:pointer;min-height:44px;border-radius:0;border:3px solid var(--paper);background:#3a3456;box-shadow:0 0 0 3px var(--ink)}
+button:hover:not(:disabled){background:#4a4270}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:active:not(:disabled){transform:translateY(2px)}
+.hide{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.box{background:var(--ink);border:4px solid var(--paper);box-shadow:0 0 0 4px var(--ink),inset 0 0 0 4px var(--ink),inset 0 0 0 7px var(--line)}
+.pill{background:var(--ink);border:3px solid var(--paper);box-shadow:0 0 0 3px var(--ink);padding:3px 12px}
+img.px{image-rendering:pixelated;image-rendering:crisp-edges}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto}
+#zone{position:absolute;left:14px;top:14px;display:flex;gap:10px;align-items:center;font-size:17px}
+#badges{display:flex;gap:4px}
+.bd{width:14px;height:14px;border:2px solid var(--line);transform:rotate(45deg)}
+.bd.on{border-color:var(--paper);background:var(--yel)}
+#topR{position:absolute;right:14px;top:14px;display:flex;gap:10px}
+#topR button{padding:0 14px;font-size:16px}
+#lead{position:absolute;left:14px;top:62px;display:flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;font-size:15px}
+#lead img{width:40px;height:40px;background:#3a3456}
+.hpb{width:90px;height:9px;background:#4a4a6a;border:2px solid var(--paper);overflow:hidden}
+.hpb i{display:block;height:100%;background:var(--grn)}
+#prompt{position:absolute;left:50%;bottom:24px;translate:-50% 0;font-size:18px;padding:6px 18px;display:flex;gap:10px;align-items:center;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#prompt kbd{font-family:inherit;background:var(--paper);color:var(--ink);padding:0 8px;font-size:14px}
+#joy{position:absolute;left:20px;bottom:24px;width:132px;height:132px;background:rgba(36,32,58,.35);border:3px solid rgba(255,248,232,.6);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;background:var(--paper);border:3px solid var(--ink)}
+#abtn{position:absolute;right:24px;bottom:34px;width:80px;height:80px;background:var(--red);font-size:28px;font-weight:600}
+#toast{position:absolute;left:50%;top:70px;translate:-50% 0;font-size:16px;padding:5px 16px;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+@media(max-width:640px){#toast{top:118px;font-size:14px}#zone{font-size:14px}#topR button{font-size:14px;padding:0 10px}#prompt{bottom:auto;top:112px;font-size:14px}#lead{top:58px}}
+</style>
+<div id="hud" class="hide">
+  <div id="zone" class="pill"><span id="zname">ลานกลาง</span><span id="badges"></span></div>
+  <div id="lead" class="pill"></div>
+  <div id="topR"><button id="bMus" title="ปิดเพลง (M)" aria-label="เปิดหรือปิดเพลง" style="font-size:22px;line-height:1;min-width:44px">♪</button><button id="bTeam">ทีม</button><button id="bDex">สมุดภูต</button></div>
+  <div id="prompt" class="pill hide"></div>
+  <div id="toast" class="pill" style="opacity:0"></div>
+  <div id="joy" class="hide"><div id="knob"></div></div>
+  <button id="abtn" class="hide" aria-label="ปุ่มกระทำ">A</button>
+</div>
+
+<style>
+#bui{position:fixed;inset:0;pointer-events:none}
+#bui>*{pointer-events:auto}
+.info{position:absolute;width:min(330px,46vw);padding:8px 14px}
+.info .nm{display:flex;align-items:baseline;gap:8px;font-size:clamp(17px,2.4vw,23px);font-weight:600}
+.info .el{font-size:12px;font-weight:400;padding:0 7px;color:var(--ink);background:var(--paper)}
+.info .lv{margin-left:auto;font-size:14px;font-weight:400}
+.info .row{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--yel)}
+.info .hpb{flex:1;width:auto;height:11px}
+#iFoe{left:16px;top:16px}
+#iMe{right:16px;top:52vh}
+@media(max-aspect-ratio:1/1){#iFoe{top:12px}#iMe{top:auto;bottom:calc(14px + min(46vh,250px));right:12px}}
+#bpanel{position:absolute;left:12px;right:12px;bottom:12px;padding:14px 18px;display:flex;flex-direction:column;gap:10px;max-height:56vh;overflow:auto}
+#bmsg{font-size:clamp(16px,2.3vw,21px);line-height:1.45;margin:0}
+#bmsg small{display:block;font-size:15px;color:var(--mut);margin-top:2px}
+#bmsg b{color:var(--yel);font-weight:600}
+#bopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#bopts button{font-size:clamp(15px,2.2vw,19px);padding:6px 10px;text-align:left;line-height:1.25}
+#bopts button.ok{background:#1f7a5a}
+#bopts button.bad{background:#9a2f2a}
+#bopts button.main{background:var(--red)}
+#bopts button .k{font-size:12px;opacity:.7;margin-right:6px}
+</style>
+<div id="bui" class="hide">
+  <div id="iFoe" class="info box"></div>
+  <div id="iMe" class="info box"></div>
+  <div id="bpanel" class="box"><p id="bmsg"></p><div id="bopts"></div></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(20,16,34,.6);display:grid;place-items:center;padding:14px;z-index:5}
+.win{width:min(760px,100%);max-height:94vh;overflow:auto;padding:18px 20px}
+.win h2{margin:0 0 4px;font-size:clamp(21px,3vw,28px);color:var(--yel)}
+.win .sub{margin:0 0 12px;color:var(--mut);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.mc{border:3px solid var(--paper);background:#3a3456;padding:6px;text-align:center;font-size:14px;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mc img{width:64px;height:64px}
+.mc b{font-size:16px;font-weight:600}
+.mc.lock{border-style:dashed;border-color:var(--line);background:#2d2846;color:var(--mut)}
+.mc.lead{border-color:var(--yel)}
+.mc button{min-height:34px;font-size:13px;padding:0 8px;border-width:2px;margin-top:4px}
+.close{margin-top:16px;width:100%;background:var(--paper);color:var(--ink);font-size:18px}
+.rec{display:flex;align-items:center;gap:10px;border:3px solid var(--paper);background:#3a3456;padding:6px 10px;margin-bottom:8px}
+.rec img{width:44px;height:44px}
+.rec .w{flex:1;font-size:15px;line-height:1.3}
+.rec .w b{font-size:18px;color:var(--yel)}
+.rec.na{border-style:dashed;border-color:var(--line);background:#2d2846;color:var(--mut)}
+.rec button{min-height:40px;padding:0 14px;font-size:15px;background:var(--red)}
+.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.chs button{font-size:18px;padding:8px}
+.chs button.ok{background:#1f7a5a}
+.chs button.bad{background:#9a2f2a}
+#title h1{margin:0;font-size:clamp(54px,11vw,100px);font-weight:600;color:var(--yel);line-height:1.1;text-shadow:5px 0 0 var(--ink),-5px 0 0 var(--ink),0 5px 0 var(--ink),0 -5px 0 var(--ink),8px 8px 0 var(--red);animation:blinkT 1.2s steps(2) infinite}
+@keyframes blinkT{50%{transform:translateY(-4px)}}
+#title p{margin:8px 0 18px;font-size:clamp(15px,2.4vw,21px);text-shadow:3px 3px 0 var(--ink)}
+.tb{display:flex;flex-direction:column;gap:12px;width:min(320px,86vw);margin:0 auto}
+.tb button{font-size:20px}
+.tb .go{background:var(--red)}
+.how{font-size:14px;margin-top:16px;line-height:1.6;text-shadow:2px 2px 0 var(--ink)}
+</style>
+<div id="title" class="ov" style="text-align:center;background:rgba(20,16,34,.35)">
+  <div>
+    <h1>ภูตอักษร</h1>
+    <p>จับภูตรากศัพท์ หลอมเป็นคำสมาส–สนธิ เก็บเหรียญตราให้ครบ 4 เหรียญ</p>
+    <div class="tb"><button class="go" id="tNew">▶ เริ่มผจญภัยใหม่</button><button id="tCont" class="hide">เล่นต่อจากที่บันทึก</button></div>
+    <div class="how">เดิน: ลูกศร / W A S D หรือจอยสติ๊ก · คุย/ใช้: E หรือปุ่ม A<br>เดินในพงหญ้าสูงเพื่อเจอภูตป่า</div>
+  </div>
+</div>
+<div id="modal" class="ov hide"><div class="win box" id="win"></div></div>
+<div id="flash" style="position:fixed;inset:0;background:#fff8e8;opacity:0;pointer-events:none;transition:opacity .2s steps(3);z-index:4"></div>
+
+<script>
+{
+/* =========================================================
+   2) ข้อมูลภูต คำถาม และสูตรหลอม
+   ========================================================= */
+const EL={water:"น้ำ",fire:"ไฟ",leaf:"พืช",earth:"ดิน",wind:"ลม",dark:"มืด",light:"แสง",mind:"ใจ",gold:"ทอง"};
+const ELC={water:"#2f7fc4",fire:"#e5662f",leaf:"#3e9a4a",earth:"#9a6a3a",wind:"#3f9a9a",dark:"#5b3f8c",light:"#c79a1a",mind:"#c0508a",gold:"#b8860b"};
+const ADV={water:["fire","earth"],fire:["leaf","wind"],leaf:["water","earth"],earth:["fire","dark"],wind:["leaf","mind"],dark:["light","mind"],light:["dark"],mind:["earth"],gold:["dark","wind"]};
+const ROOTS={
+ utok:{n:"อุทก",m:"น้ำ",el:"water",sh:"drop",c:0x5fb6e0,z:"samas"},
+ phai:{n:"ภัย",m:"อันตราย สิ่งที่น่ากลัว",el:"dark",sh:"spiky",c:0x6b4a9c,z:"samas"},
+ akkhi:{n:"อัคคี",m:"ไฟ",el:"fire",sh:"flame",c:0xff8a2a,z:"samas"},
+ wat:{n:"วาต",m:"ลม",el:"wind",sh:"swirl",c:0x9fe3d6,z:"samas"},
+ witya:{n:"วิทยา",m:"ความรู้",el:"light",sh:"crystal",c:0x7fb2ff,z:"samas"},
+ sat:{n:"ศาสตร์",m:"ระบบวิชาความรู้",el:"light",sh:"book",c:0xa77ad6,z:"samas"},
+ chiwa:{n:"ชีวะ",m:"ชีวิต",el:"leaf",sh:"sprout",c:0x6cc56a,z:"samas"},
+ chit:{n:"จิต",m:"ใจ",el:"mind",sh:"orb",c:0xff8fb8,z:"samas"},
+ phum:{n:"ภูมิ",m:"แผ่นดิน พื้นที่",el:"earth",sh:"rock",c:0xb0875a,z:"samas"},
+ tham:{n:"ธรรม",m:"หลักคำสอน หลักปฏิบัติ",el:"light",sh:"crystal",c:0xf2d06b,z:"samas"},
+ khun:{n:"คุณ",m:"ความดี ประโยชน์",el:"light",sh:"orb",c:0xfff1a8,z:"samas"},
+ chari:{n:"จริย",m:"ความประพฤติ",el:"mind",sh:"crystal",c:0x9ad0c2,z:"samas"},
+ maha:{n:"มหา",m:"ใหญ่ ยิ่งใหญ่",el:"gold",sh:"crown",c:0xf2b632,z:"sara"},
+ annop:{n:"อรรณพ",m:"ห้วงน้ำ ทะเล",el:"water",sh:"drop",c:0x2f6fb2,z:"sara"},
+ nara:{n:"นร",m:"คน มนุษย์",el:"earth",sh:"rock",c:0xe0a77a,z:"sara"},
+ in:{n:"อินทร์",m:"พระอินทร์ ผู้เป็นใหญ่",el:"gold",sh:"crown",c:0x4fc08d,z:"sara"},
+ thewa:{n:"เทวะ",m:"เทวดา",el:"light",sh:"star",c:0xfff3c4,z:"sara"},
+ khot:{n:"คช",m:"ช้าง",el:"earth",sh:"elephant",c:0xb7a8d9,z:"sara"},
+ suriya:{n:"สุริยะ",m:"ดวงอาทิตย์",el:"fire",sh:"sun",c:0xffd25a,z:"sara"},
+ upraka:{n:"อุปราคา",m:"คราส การบังแสงของวัตถุท้องฟ้า",el:"dark",sh:"moon",c:0x4a4170,z:"sara"},
+ manat:{n:"มนัส",m:"ใจ",el:"mind",sh:"orb",c:0xd17bd9,z:"pay"},
+ thus:{n:"ทุส",m:"ชั่ว ยาก ไม่ดี",el:"dark",sh:"spiky",c:0x9a3a4a,z:"pay"},
+ nis:{n:"นิส",m:"ไม่มี ออกไป",el:"wind",sh:"swirl",c:0xc9ccd2,z:"pay"},
+ rahat:{n:"รหัส",m:"ที่ลับ ความลับ",el:"dark",sh:"moon",c:0x5a5a7a,z:"pay"},
+ chon:{n:"ชน",m:"คน",el:"earth",sh:"rock",c:0xd9a066,z:"pay"},
+ sam:{n:"สํ",m:"พร้อม ร่วมกัน",el:"light",sh:"star",c:0xb6e3ff,z:"nik"},
+ khit:{n:"คีต",m:"เพลง การขับร้อง",el:"wind",sh:"swirl",c:0xffb3d1,z:"nik"},
+ chorn:{n:"จร",m:"เที่ยวไป",el:"wind",sh:"swirl",c:0x9fe3a6,z:"nik"},
+ akhom:{n:"อาคม",m:"การมา การถึง",el:"light",sh:"book",c:0xe8c27a,z:"nik"},
+ than:{n:"ฐาน",m:"ที่ตั้ง",el:"earth",sh:"rock",c:0x9c8f7a,z:"nik"}
+};
+for(const k in ROOTS)ROOTS[k].id=k;
+const TYPEN={samas:"สมาสแบบสมาส",sara:"สระสนธิ",pay:"พยัญชนะสนธิ",nik:"นิคหิตสนธิ"};
+const STONE={samas:"ไม่ต้องใช้หินเวท (สมาสแบบสมาส)",sara:"หินสระสนธิ",pay:"หินพยัญชนะสนธิ",nik:"หินนิคหิตสนธิ"};
+const FUS=[
+ ["utok","phai","อุทกภัย","samas",["อุทกภัย","อุทะกภัย","ภัยอุทก","อุทาภัย"]],
+ ["akkhi","phai","อัคคีภัย","samas",["อัคคีภัย","อัคคิภัย","ภัยอัคคี","อัคคีภะยะ"]],
+ ["wat","phai","วาตภัย","samas",["วาตภัย","วาตะภัย","วาตาภัย","ภัยวาต"]],
+ ["witya","sat","วิทยาศาสตร์","samas",["วิทยาศาสตร์","วิทยศาสตร์","ศาสตร์วิทยา","วิทยะศาสตร์"]],
+ ["chiwa","witya","ชีววิทยา","samas",["ชีววิทยา","ชีวะวิทยา","ชีวาวิทยา","ชีวิทยา"]],
+ ["chit","witya","จิตวิทยา","samas",["จิตวิทยา","จิตตะวิทยา","จิตรวิทยา","วิทยาจิต"]],
+ ["phum","sat","ภูมิศาสตร์","samas",["ภูมิศาสตร์","ภูมศาสตร์","ภูมีศาสตร์","ศาสตร์ภูมิ"]],
+ ["khun","tham","คุณธรรม","samas",["คุณธรรม","คุณะธรรม","ธรรมคุณ","คุณาธรรม"]],
+ ["chari","tham","จริยธรรม","samas",["จริยธรรม","จริยะธรรม","จริยาธรรม","ธรรมจริย"]],
+ ["maha","phai","มหาภัย","samas",["มหาภัย","มหภัย","มหะภัย","ภัยมหา"]],
+ ["maha","khot","มหาคช","samas",["มหาคช","มหคช","มหาคชะ","คชมหา"]],
+ ["maha","annop","มหรรณพ","sara",["มหรรณพ","มหาอรรณพ","มหาณพ","มโหรรณพ"]],
+ ["nara","in","นรินทร์","sara",["นรินทร์","นรอินทร์","นราอินทร์","นรุนทร์"]],
+ ["thewa","in","เทวินทร์","sara",["เทวินทร์","เทวะอินทร์","เทวาอินทร์","เทวุนทร์"]],
+ ["khot","in","คเชนทร์","sara",["คเชนทร์","คชอินทร์","คชาอินทร์","คโชนทร์"]],
+ ["suriya","upraka","สุริยุปราคา","sara",["สุริยุปราคา","สุริยะอุปราคา","สุริยาปราคา","สุริเยปราคา"]],
+ ["manat","tham","มโนธรรม","pay",["มโนธรรม","มนัสธรรม","มนาธรรม","มนธรรม"]],
+ ["thus","chon","ทุรชน","pay",["ทุรชน","ทุสชน","ทุชน","ทุโสชน"]],
+ ["rahat","than","รโหฐาน","pay",["รโหฐาน","รหัสฐาน","รหาฐาน","รหฐาน"]],
+ ["sam","khit","สังคีต","nik",["สังคีต","สมคีต","สัญคีต","สันคีต"]],
+ ["sam","chorn","สัญจร","nik",["สัญจร","สังจร","สมจร","สันจร"]],
+ ["sam","akhom","สมาคม","nik",["สมาคม","สังอาคม","สัญาคม","สนาคม"]],
+ ["sam","than","สัณฐาน","nik",["สัณฐาน","สังฐาน","สันฐาน","สมฐาน"]]
+].map(([a,b,w,t,c])=>({a,b,w,t,c,id:"F_"+w}));
+const FDEF={};for(const f of FUS){const A=ROOTS[f.a],B=ROOTS[f.b];FDEF[f.id]={id:f.id,n:f.w,m:`${A.n} + ${B.n} (${TYPEN[f.t]})`,el:A.el,sh:A.sh,c:A.c,c2:B.c,fused:1,f}}
+const DEF=id=>ROOTS[id]||FDEF[id]||EDEF[id];
+const SAMAS=[
+{p:["พละ","ศึกษา"],c:["พลศึกษา","พละศึกษา","พลาศึกษา","พลัศึกษา"],x:"คำสมาสไม่ประวิสรรชนีย์ระหว่างคำ จึงตัด ะ ออก"},
+{p:["อิสระ","ภาพ"],c:["อิสรภาพ","อิสระภาพ","อิสราภาพ","อิสรัภาพ"],x:"ตัด ะ ท้ายคำหน้า → อิสรภาพ"},
+{p:["ศิลปะ","กรรม"],c:["ศิลปกรรม","ศิลปะกรรม","ศิลปากรรม","ศิลป์กรรม"],x:"ตัด ะ ท้ายคำหน้า → ศิลปกรรม"},
+{p:["วีระ","ชน"],c:["วีรชน","วีระชน","วีราชน","วีร์ชน"],x:"ตัด ะ ท้ายคำหน้า → วีรชน"},
+{p:["หิมะ","พานต์"],c:["หิมพานต์","หิมะพานต์","หิมาพานต์","หิมพาน"],x:"ตัด ะ ท้ายคำหน้า → หิมพานต์"},
+{p:["แพทย์","สมาคม"],c:["แพทยสมาคม","แพทย์สมาคม","แพทยาสมาคม","แพทยะสมาคม"],x:"คำสมาสไม่มีไม้ทัณฑฆาตระหว่างคำ"},
+{p:["เจดีย์","สถาน"],c:["เจดียสถาน","เจดีย์สถาน","เจดียะสถาน","เจดียาสถาน"],x:"ตัดไม้ทัณฑฆาตออก → เจดียสถาน"},
+{p:["ทิพย์","เนตร"],c:["ทิพยเนตร","ทิพย์เนตร","ทิพยะเนตร","ทิพาเนตร"],x:"ตัดไม้ทัณฑฆาตออก → ทิพยเนตร"},
+{p:["พิพิธภัณฑ์","สถาน"],c:["พิพิธภัณฑสถาน","พิพิธภัณฑ์สถาน","พิพิธภัณฑะสถาน","พิพิธภัณฑาสถาน"],x:"ตัดไม้ทัณฑฆาตออก"},
+{p:["ชีวะ","วิทยา"],c:["ชีววิทยา","ชีวะวิทยา","ชีวาวิทยา","ชีวิทยา"],x:"ตัด ะ ท้ายคำหน้า → ชีววิทยา"},
+{p:["สัตว์","แพทย์"],q:"\"สัตวแพทย์\" อ่านว่าอย่างไร",c:["สัด-ตะ-วะ-แพด","สัด-แพด","สัด-วะ-แพด","สัด-ตะ-แพด"],w:"สัตวแพทย์",x:"คำสมาสอ่านต่อเนื่อง ว ท้ายคำหน้าออกเสียง วะ"},
+{p:["ไปรษณีย์","บัตร"],q:"\"ไปรษณียบัตร\" อ่านว่าอย่างไร",c:["ไปร-สะ-นี-ยะ-บัด","ไปร-สะ-นี-บัด","ไปร-นี-ยะ-บัด","ไปร-สะ-นีย์-บัด"],w:"ไปรษณียบัตร",x:"ย ท้ายคำหน้าออกเสียง ยะ"},
+{p:["โจร","ภัย"],q:"\"โจรภัย\" แปลว่าอะไร",c:["ภัยที่เกิดจากโจร","โจรที่เป็นภัย","โจรที่กลัวภัย","ภัยที่โจรได้รับ"],w:"โจรภัย",x:"คำสมาสแปลจากหลังมาหน้า"},
+{p:["อุทก","ภัย"],q:"\"อุทกภัย\" แปลว่าอะไร",c:["ภัยที่เกิดจากน้ำ","น้ำที่เป็นภัย","น้ำที่ปลอดภัย","ภัยที่ทำให้ขาดน้ำ"],w:"อุทกภัย",x:"อุทก = น้ำ แปลจากหลังมาหน้า"},
+{p:["ภูมิ","ศาสตร์"],q:"\"ภูมิศาสตร์\" แปลว่าอะไร",c:["วิชาความรู้เกี่ยวกับแผ่นดิน","แผ่นดินแห่งความรู้","ความรู้ที่อยู่ใต้ดิน","แผ่นดินของนักวิชาการ"],w:"ภูมิศาสตร์",x:"ศาสตร์ (วิชา) ← ภูมิ (แผ่นดิน)"},
+{p:["จริย","ธรรม"],q:"\"จริยธรรม\" แปลว่าอะไร",c:["หลักปฏิบัติเกี่ยวกับความประพฤติ","ความประพฤติของพระธรรม","ธรรมะที่ต้องจริงจัง","ความจริงของธรรมชาติ"],w:"จริยธรรม",x:"ธรรม (หลักปฏิบัติ) ← จริย (ความประพฤติ)"},
+{p:["ถาวร","วัตถุ"],q:"\"ถาวรวัตถุ\" แปลว่าอะไร",c:["สิ่งของที่มั่นคงยั่งยืน","ความมั่นคงของสิ่งของ","สิ่งที่ทำให้มั่นคง","วัตถุชั่วคราว"],w:"ถาวรวัตถุ",x:"วัตถุ ← ถาวร แปลจากหลังมาหน้า"},
+{p:["พระ","หัตถ์"],q:"\"พระหัตถ์\" เป็นคำสมาส เพราะ \"พระ\" แผลงมาจากคำใด",c:["วร","ประ","พร","ภระ"],w:"พระหัตถ์",x:"พระ แผลงมาจาก วร ในภาษาบาลี–สันสกฤต"}
+];
+const SARA=[
+{p:["หิมะ","อาลัย"],c:["หิมาลัย","หิมะลัย","หิมอาลัย","หิเมลัย"],x:"ตัด อะ ท้ายคำหน้า ใช้ อา ของคำหลัง"},
+{p:["ราช","อธิราช"],c:["ราชาธิราช","ราชอธิราช","ราชิธิราช","ราโชธิราช"],x:"อะ + อะ = อา"},
+{p:["วิทย","อาลัย"],c:["วิทยาลัย","วิทยอาลัย","วิทยะลัย","วิทเยลัย"],x:"อะ + อา = อา"},
+{p:["ธรรม","อธิปไตย"],c:["ธรรมาธิปไตย","ธรรมอธิปไตย","ธรรมิธิปไตย","ธรรโมธิปไตย"],x:"อะ + อะ = อา"},
+{p:["เทศ","อภิบาล"],c:["เทศาภิบาล","เทศอภิบาล","เทศิภิบาล","เทโศภิบาล"],x:"อะ + อะ = อา"},
+{p:["มุนิ","อินทร์"],c:["มุนินทร์","มุนิอินทร์","มุนานทร์","มุโนนทร์"],x:"อิ + อิ = อิ"},
+{p:["ภูมิ","อินทร์"],c:["ภูมินทร์","ภูมิอินทร์","ภูมานทร์","ภูโมนทร์"],x:"อิ + อิ = อิ"},
+{p:["นร","อิศวร"],c:["นเรศวร","นรอิศวร","นราศวร","นโรศวร"],x:"อะ + อิ = อิ หรือ เอ → นริศวร์, นเรศวร"},
+{p:["คช","อินทร์"],c:["คเชนทร์","คชอินทร์","คชาอินทร์","คโชนทร์"],x:"อะ + อิ = เอ → คเชนทร์"},
+{p:["สุริย","อินทร์"],c:["สุริเยนทร์","สุริยอินทร์","สุริยาอินทร์","สุริโยนทร์"],x:"อะ + อิ = เอ"},
+{p:["เทว","อินทร์"],c:["เทวินทร์","เทวอินทร์","เทวาอินทร์","เทวุนทร์"],x:"อะ + อิ = อิ"},
+{p:["นร","อินทร์"],c:["นรินทร์","นรอินทร์","นราอินทร์","นรุนทร์"],x:"อะ + อิ = อิ"},
+{p:["ชล","อุทร"],c:["ชโลทร","ชลอุทร","ชลาทร","ชเลทร"],x:"อะ + อุ = โอ"},
+{p:["นย","อุปาย"],c:["นโยบาย","นยอุบาย","นยาบาย","นเยบาย"],x:"อะ + อุ = โอ"},
+{p:["อรุณ","อุทัย"],c:["อรุโณทัย","อรุณอุทัย","อรุณาทัย","อรุเณทัย"],x:"อะ + อุ = โอ"},
+{p:["มห","อุฬาร"],c:["มโหฬาร","มหอุฬาร","มหาฬาร","มเหฬาร"],x:"อะ + อุ = โอ"},
+{p:["สุริย","อุทัย"],c:["สุริโยทัย","สุริยอุทัย","สุริยาทัย","สุริเยทัย"],x:"อะ + อุ = โอ"},
+{p:["สุริยะ","อุปราคา"],c:["สุริยุปราคา","สุริยะอุปราคา","สุริยาปราคา","สุริเยปราคา"],x:"อะ + อุ = อุ"},
+{p:["ธนู","อาคม"],c:["ธันวาคม","ธนูอาคม","ธนาคม","ธนูวาคม"],x:"อุ/อู + สระอื่น เปลี่ยนเป็น ว ก่อน → ธนว + อาคม"},
+{p:["รังสิ","โอภาส"],c:["รังสิโยภาส","รังสิโอภาส","รังโสภาส","รังสาโอภาส"],x:"อิ/อี + สระอื่น เปลี่ยนเป็น ย ก่อน"},
+{p:["คช","อินทร์"],q:"คช + อินทร์ = คเชนทร์ ใช้หลักใด",c:["อะ + อิ = เอ","อะ + อะ = อา","อะ + อุ = โอ","เปลี่ยน อุ เป็น ว"],w:"คเชนทร์",x:"สระท้ายคำหน้า อะ + สระหน้าคำหลัง อิ ได้ เอ"},
+{p:["ชล","อุทร"],q:"ชล + อุทร = ชโลทร ใช้หลักใด",c:["อะ + อุ = โอ","อะ + อิ = เอ","อะ + อะ = อา","เปลี่ยน อิ เป็น ย"],w:"ชโลทร",x:"อะ + อุ = อุ หรือ โอ"}
+];
+const PAY=[
+{p:["มนัส","มัย"],c:["มโนมัย","มนัสมัย","มนามัย","มนมัย"],x:"คำลงท้าย ส สนธิกับพยัญชนะ เปลี่ยน ส เป็น โ"},
+{p:["รหัส","ฐาน"],c:["รโหฐาน","รหัสฐาน","รหาฐาน","รหฐาน"],x:"เปลี่ยน ส เป็น โ → รโหฐาน"},
+{p:["มนัส","ธรรม"],c:["มโนธรรม","มนัสธรรม","มนาธรรม","มนธรรม"],x:"เปลี่ยน ส เป็น โ → มโนธรรม"},
+{p:["มนัส","คติ"],c:["มโนคติ","มนัสคติ","มนาคติ","มนคติ"],x:"เปลี่ยน ส เป็น โ → มโนคติ"},
+{p:["ทุส","ชน"],c:["ทุรชน","ทุสชน","ทุชน","ทุโสชน"],x:"ทุส/นิส + พยัญชนะ เปลี่ยน ส เป็น ร"},
+{p:["ทุส","พิษ"],c:["ทุรพิษ","ทุสพิษ","ทุพิษ","ทุโสพิษ"],x:"เปลี่ยน ส เป็น ร → ทุรพิษ"},
+{p:["ทุส","กันดาร"],c:["ทุรกันดาร","ทุสกันดาร","ทุกันดาร","ทุระกันดาร"],x:"เปลี่ยน ส เป็น ร → ทุรกันดาร"},
+{p:["ทุส","กรรม"],c:["ทุรกรรม","ทุสกรรม","ทุกรรม","ทุโสกรรม"],x:"เปลี่ยน ส เป็น ร → ทุรกรรม"},
+{p:["นิส","คุณ"],c:["เนรคุณ","นิสคุณ","นิคุณ","นิโสคุณ"],x:"เปลี่ยน ส เป็น ร → นิรคุณ หรือ เนรคุณ"},
+{p:["นิส","เทศ"],c:["เนรเทศ","นิสเทศ","นิสาเทศ","นิโสเทศ"],x:"เปลี่ยน ส เป็น ร → นิรเทศ หรือ เนรเทศ"},
+{p:["นิส","อาศ"],c:["นิราศ","นิสาศ","นิอาศ","นิโสอาศ"],x:"เปลี่ยน ส เป็น ร → นิราศ"},
+{p:["นิส","มล"],c:["นิรมล","นิสมล","นิมล","นิโสมล"],x:"เปลี่ยน ส เป็น ร → นิรมล"},
+{p:["มนัส","ธรรม"],q:"มนัส + ธรรม ต้องเปลี่ยน ส เป็นอะไรก่อน",c:["โ (สระโอ)","ร","ม","ง"],w:"มโนธรรม",x:"คำที่ลงท้าย ส สนธิกับพยัญชนะ เปลี่ยน ส เป็น โ"},
+{p:["ทุส","ชน"],q:"ทุส + ชน ต้องเปลี่ยน ส เป็นอะไรก่อน",c:["ร","โ (สระโอ)","น","ญ"],w:"ทุรชน",x:"ทุส และ นิส เปลี่ยน ส เป็น ร"},
+{p:["รหัส","ฐาน"],q:"คำใดเป็นพยัญชนะสนธิ",c:["รโหฐาน","สัณฐาน","หิมาลัย","พลศึกษา"],w:"รโหฐาน",x:"คำขึ้นต้น มโน- รโห- นิร- ทุร- มักเป็นพยัญชนะสนธิ"}
+];
+const NIK=[
+{p:["สํ","อาคม"],c:["สมาคม","สังอาคม","สัญาคม","สนาคม"],x:"นิคหิต + สระ เปลี่ยนนิคหิตเป็น ม"},
+{p:["สํ","อิทธิ"],c:["สมิทธิ","สังอิทธิ","สนิทธิ","สัญอิทธิ"],x:"เปลี่ยนนิคหิตเป็น ม → สม + อิทธิ"},
+{p:["สํ","อาทาน"],c:["สมาทาน","สังอาทาน","สนาทาน","สัญาทาน"],x:"เปลี่ยนนิคหิตเป็น ม → สม + อาทาน"},
+{p:["สํ","อุจเฉท"],c:["สมุจเฉท","สังอุจเฉท","สนุจเฉท","สัญอุจเฉท"],x:"เปลี่ยนนิคหิตเป็น ม → สม + อุจเฉท"},
+{p:["สํ","เกต"],c:["สังเกต","สมเกต","สัญเกต","สันเกต"],x:"ก อยู่วรรค กะ เปลี่ยนเป็น ง"},
+{p:["สํ","คีต"],c:["สังคีต","สมคีต","สัญคีต","สันคีต"],x:"ค อยู่วรรค กะ เปลี่ยนเป็น ง"},
+{p:["สํ","คราม"],c:["สงคราม","สมคราม","สัญคราม","สนคราม"],x:"ค อยู่วรรค กะ เปลี่ยนเป็น ง"},
+{p:["สํ","ขาร"],c:["สังขาร","สมขาร","สัญขาร","สันขาร"],x:"ข อยู่วรรค กะ เปลี่ยนเป็น ง"},
+{p:["สํ","ขิป"],c:["สังเขป","สมขิป","สัญเขป","สันขิป"],x:"ข อยู่วรรค กะ เปลี่ยนเป็น ง"},
+{p:["สํ","จร"],c:["สัญจร","สังจร","สมจร","สันจร"],x:"จ อยู่วรรค จะ เปลี่ยนเป็น ญ"},
+{p:["สํ","ญาณ"],c:["สัญญาณ","สังญาณ","สมญาณ","สันญาณ"],x:"ญ อยู่วรรค จะ เปลี่ยนเป็น ญ"},
+{p:["สํ","ชัย"],c:["สัญชัย","สังชัย","สมชัย","สันชัย"],x:"ช อยู่วรรค จะ เปลี่ยนเป็น ญ"},
+{p:["สํ","ฐาน"],c:["สัณฐาน","สังฐาน","สันฐาน","สมฐาน"],x:"ฐ อยู่วรรค ฏะ เปลี่ยนเป็น ณ"},
+{p:["สํ","ตาน"],c:["สันดาน","สังตาน","สัญตาน","สมตาน"],x:"ต อยู่วรรค ตะ เปลี่ยนเป็น น"},
+{p:["สํ","ทน"],c:["สนทนา","สังทน","สัญทนา","สมทน"],x:"ท อยู่วรรค ตะ เปลี่ยนเป็น น"},
+{p:["สํ","พุทธ"],c:["สัมพุทธ","สังพุทธ","สันพุทธ","สัญพุทธ"],x:"พ อยู่วรรค ปะ เปลี่ยนเป็น ม"},
+{p:["สํ","มติ"],c:["สมมติ","สังมติ","สันมติ","สัญมติ"],x:"ม อยู่วรรค ปะ เปลี่ยนเป็น ม"},
+{p:["สํ","ปทาน"],c:["สัมปทาน","สังปทาน","สันปทาน","สัญปทาน"],x:"ป อยู่วรรค ปะ เปลี่ยนเป็น ม"},
+{p:["สํ","จร"],q:"สํ + จร: จ อยู่วรรคใด และเปลี่ยนนิคหิตเป็นอะไร",c:["วรรค จะ → ญ","วรรค กะ → ง","วรรค ตะ → น","วรรค ปะ → ม"],w:"สัญจร",x:"เปลี่ยนเป็นพยัญชนะตัวสุดท้ายของวรรค"},
+{p:["สํ","วร"],q:"นิคหิตสนธิกับเศษวรรค (ย ร ล ว ส ห ฬ) เปลี่ยนนิคหิตเป็นอะไร",c:["ง","ม","น","ญ"],w:"สังวร",x:"นิคหิต + เศษวรรค เปลี่ยนเป็น ง เช่น สังวร"}
+];
+
+const BANK={samas:SAMAS,sara:SARA,pay:PAY,nik:NIK};
+const ZONES={samas:{n:"ป่าสมาส",sx:-1,sz:-1,boss:"F_วิทยาศาสตร์",bn:"ครูวิทยา",robe:0x3e9a4a},
+             sara:{n:"ถ้ำสระสนธิ",sx:1,sz:-1,boss:"F_คเชนทร์",bn:"ครูคเชนทร์",robe:0x2f6fb2},
+             pay:{n:"หุบเขาพยัญชนะ",sx:-1,sz:1,boss:"F_มโนธรรม",bn:"ครูมโน",robe:0xc9702a},
+             nik:{n:"วิหารนิคหิต",sx:1,sz:1,boss:"F_สังคีต",bn:"ครูสังคีต",robe:0x7a4ab0}};
+
+
+
+/* ---------- อีโว: ภูตตัวเดิมโตขึ้นเป็นคำที่ยาวขึ้น (ร่าง 1 → 2 → 3) ---------- */
+// [จาก, คำหน้า, คำหลัง, คำที่ได้, ชนิด, เลเวลที่อีโว, ความหมาย, ตัวลวง 3 ตัว]
+const EVO_RAW=[
+ ["utok","อุทก","ภัย","อุทกภัย","samas",6,"",["อุทะกภัย","อุทกะภัย","ภัยอุทก"]],
+ ["F_อุทกภัย","มหา","อุทกภัย","มหาอุทกภัย","samas",12,"น้ำท่วมครั้งใหญ่",["มหะอุทกภัย","มหาอุทะกภัย","อุทกมหาภัย"]],
+ ["akkhi","อัคคี","ภัย","อัคคีภัย","samas",6,"",["อัคคิภัย","อัคคีภะยะ","ภัยอัคคี"]],
+ ["F_อัคคีภัย","มหา","อัคคีภัย","มหาอัคคีภัย","samas",12,"ไฟไหม้ครั้งใหญ่",["มหะอัคคีภัย","มหาอัคคิภัย","อัคคีมหาภัย"]],
+ ["chiwa","ชีวะ","วิทยา","ชีววิทยา","samas",6,"",["ชีวะวิทยา","ชีวาวิทยา","ชีวิทยา"]],
+ ["F_ชีววิทยา","จุล","ชีววิทยา","จุลชีววิทยา","samas",12,"วิชาว่าด้วยสิ่งมีชีวิตขนาดเล็กมาก",["จุลละชีววิทยา","จุลชีวะวิทยา","ชีววิทยาจุล"]],
+ ["witya","วิทยา","อาลัย","วิทยาลัย","sara",6,"สถานศึกษา ที่อยู่แห่งความรู้",["วิทยาอาลัย","วิทยอาลัย","วิทยาไลย"]],
+ ["E_วิทยาลัย","มหา","วิทยาลัย","มหาวิทยาลัย","samas",12,"สถานศึกษาระดับสูง",["มหวิทยาลัย","มหาวิทยะลัย","มหาวิทยาไลย"]],
+ ["tham","ธรรม","ชาติ","ธรรมชาติ","samas",6,"สิ่งที่เป็นเองตามธรรมดา",["ธรรมะชาติ","ธรรมาชาติ","ชาติธรรม"]],
+ ["E_ธรรมชาติ","ธรรมชาติ","วิทยา","ธรรมชาติวิทยา","samas",12,"วิชาว่าด้วยธรรมชาติ เช่น สัตว์ พืช แร่",["ธรรมชาตวิทยา","ธรรมะชาติวิทยา","วิทยาธรรมชาติ"]],
+ ["sam","สํ","พันธ์","สัมพันธ์","nik",6,"เกี่ยวข้อง ผูกพันกัน",["สังพันธ์","สันพันธ์","สมพันธ์"]],
+ ["E_สัมพันธ์","สัมพันธ์","ภาพ","สัมพันธภาพ","samas",12,"ความเกี่ยวข้องผูกพันกัน",["สัมพันธ์ภาพ","สัมพันธะภาพ","สัมพันธาภาพ"]],
+ ["than","ฐาน","อันดร","ฐานันดร","sara",6,"ลำดับชั้น",["ฐานอันดร","ฐานาอันดร","ฐานุนดร"]],
+ ["E_ฐานันดร","ฐานันดร","ศักดิ์","ฐานันดรศักดิ์","samas",12,"ยศศักดิ์ตามลำดับชั้น",["ฐานันดรศักดิ","ฐานันดระศักดิ์","ศักดิ์ฐานันดร"]],
+ ["sat","ศาสตร์","อาจารย์","ศาสตราจารย์","sara",7,"ตำแหน่งทางวิชาการสูงสุดของอาจารย์มหาวิทยาลัย",["ศาสตร์อาจารย์","ศาสตรอาจารย์","ศาสตาจารย์"]],
+ ["thus","ทุส","กันดาร","ทุรกันดาร","pay",7,"ลำบากยากแค้น ไปมายาก",["ทุสกันดาร","ทุกันดาร","ทุโสกันดาร"]],
+ ["nis","นิส","อันดร","นิรันดร","pay",7,"ตลอดไป ไม่มีที่สิ้นสุด",["นิสอันดร","นิรอันดร","นิสันดร"]],
+ ["manat","มนัส","ภาพ","มโนภาพ","pay",7,"ภาพในใจ",["มนัสภาพ","มนภาพ","มนาภาพ"]],
+ ["chari","จริย","ศึกษา","จริยศึกษา","samas",7,"การศึกษาเรื่องความประพฤติ",["จริยะศึกษา","จริยาศึกษา","ศึกษาจริย"]],
+ ["khot","คช","สาร","คชสาร","samas",7,"ช้าง",["คชะสาร","คชาสาร","สารคช"]],
+ ["maha","มหา","ชน","มหาชน","samas",7,"คนจำนวนมาก",["มหชน","มหะชน","ชนมหา"]],
+ ["chon","ชน","บท","ชนบท","samas",7,"ถิ่นที่อยู่นอกเมือง",["ชนะบท","ชนาบท","บทชน"]],
+ ["khit","คีต","ศิลป์","คีตศิลป์","samas",7,"ศิลปะการขับร้อง",["คีตะศิลป์","คีตาศิลป์","ศิลป์คีต"]],
+ ["suriya","สุริยะ","อุทัย","สุริโยทัย","sara",7,"พระอาทิตย์ขึ้น",["สุริยะอุทัย","สุริยอุทัย","สุริยาทัย"]],
+ ["khun","คุณ","ภาพ","คุณภาพ","samas",7,"ลักษณะความดี",["คุณะภาพ","คุณาภาพ","ภาพคุณ"]],
+ ["phum","ภูมิ","ภาค","ภูมิภาค","samas",7,"ส่วนของพื้นที่ แคว้น",["ภูมภาค","ภูมีภาค","ภูมิะภาค"]],
+ ["thewa","เทวะ","ราช","เทวราช","samas",7,"ราชาแห่งเทวดา",["เทวะราช","เทวาราช","ราชเทวะ"]],
+ ["nara","นร","อีศ","นเรศ","sara",7,"พระราชา ผู้เป็นใหญ่ในหมู่คน",["นรอีศ","นราอีศ","นโรศ"]]
+];
+const EVO={},EDEF={};
+for(const[from,L,R,w,t,lv,mn,wr]of EVO_RAW){const to=FDEF["F_"+w]?"F_"+w:"E_"+w;EVO[from]={from,L,R,w,t,lv,to,c:[w,...wr]};
+  if(to.startsWith("E_")){const B=DEF(from);EDEF[to]={id:to,n:w,m:`${L} + ${R} (${TYPEN[t]})`,mn,el:B.el,sh:B.sh,c:B.c,c2:B.c2,base:from,evo:1}}}
+function stageOf(id){let n=1,cur=id;for(let g=0;g<4;g++){const p=EVO_RAW.find(e=>(FDEF["F_"+e[3]]?"F_"+e[3]:"E_"+e[3])===cur);if(!p)break;n++;cur=p[0]}return n}
+for(const k in EDEF)EDEF[k].stage=stageOf(k);
+for(const k in FDEF){const n=stageOf(k);if(n>1)FDEF[k].stage=n}
+const lineMax=id=>{let n=stageOf(id),cur=id;while(EVO[cur]){cur=EVO[cur].to;n++}return n};
+const evoReady=m=>{const e=EVO[m.id];return e&&m.lv>=e.lv?e:null};
+
+
+/* =========================================================
+   3) สไปรต์พิกเซล
+   ========================================================= */
+const BASEPAL={k:"#24203a",w:"#fff8e8",p:"#ff8fa8",y:"#ffd23f",g:"#5cc45a",G:"#2f8a47",o:"#ff8a2a",r:"#e5482f",s:"#f6c79a",h:"#3b2a44",n:"#3a4a9a",t:"#7a5232",x:"#9a9aa8",X:"#6a6a7a"};
+const HX=n=>"#"+n.toString(16).padStart(6,"0");
+const shd=(n,f)=>{const r=Math.min(255,(n>>16&255)*f|0),g=Math.min(255,(n>>8&255)*f|0),b=Math.min(255,(n&255)*f|0);return r<<16|g<<8|b};
+const lgt=(n,f)=>{const r=(n>>16&255),g=(n>>8&255),b=(n&255);return (r+(255-r)*f|0)<<16|(g+(255-g)*f|0)<<8|(b+(255-b)*f|0)};
+const rowsOf=s=>s.trim().split("\n").map(r=>r.trim());
+function mk(rows,pal={}){const h=rows.length,w=Math.max(...rows.map(r=>r.length));const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
+  for(let y=0;y<h;y++)for(let x=0;x<rows[y].length;x++){const ch=rows[y][x];if(ch==="."||ch===" ")continue;const col=pal[ch]||BASEPAL[ch];if(!col)continue;g.fillStyle=col;g.fillRect(x,y,1,1)}return c}
+const TPL={
+drop:`
+.......kk.......
+......kcak......
+.....kcaaak.....
+.....kcaaak.....
+....kcaaaaak....
+...kcaaaaaaak...
+..kcaaaaaaaaak..
+..kcaaaaaaaaak..
+.kaaawkaaawkaak.
+.kaaakkaaakkaak.
+.kapaaaaaaaapak.
+.kaaaaakkaaaaak.
+..kbaaaaaaaabk..
+..kbbaaaaaabbk..
+...kkbbbbbbkk...
+.....kkkkkk.....`,
+flame:`
+.......k....k...
+......kck..kck..
+......kcak.kak..
+.....kcaak.kaak.
+....kcaaakkaaak.
+...kcaaaaaaaaak.
+..kaaayyyyyaaak.
+..kaayyyyyyyaak.
+.kaayywkyywkyak.
+.kaayykkyykkyak.
+.kaaypyyyyypyak.
+.kaayyyykkyyyak.
+..kaayyyyyyyak..
+..kbaaaaaaaaabk.
+...kkbbbbbbbkk..
+.....kkkkkkk....`,
+spiky:`
+.k.....k.....k..
+.kk...kak...kk..
+..kak.kak.kak...
+..kaakaaakaak...
+.kkaaaayaaaakk..
+kaaaaayyaaaaaak.
+.kaaaaayaaaaak..
+.kawkaaaaawkak..
+..kakkaaaakkak..
+.kaaaaaaaaaaak..
+kaapaaaaaaapaak.
+.kaaaakkkkaaak..
+..kaaaaaaaaak...
+.kak.kaaaak.kak.
+.kk...kkkk...kk.
+................`,
+swirl:`
+................
+.....kkkkkk.....
+...kkaaaaaakk...
+..kaaccccccaak..
+.kacaaaaaaacak..
+.kacakkkkkacak..
+.kaacawkwkcaak..
+.kaacakkkkcaak..
+.kapaacccaapak..
+.kaaaaakkaaaak..
+..kaaaaaaaaak...
+...kbbbbbbbk....
+....kkk.kkk.....
+................
+................
+................`,
+crystal:`
+.......kk.......
+......kcck......
+.....kcaaak.....
+......kaak......
+.......kk.......
+.....kkkkkk.....
+...kkddddddkk...
+..kddddddddddk..
+.kddwkddddwkddk.
+.kddkkddddkkddk.
+.kdpddddddddpdk.
+.kddddddkkddddk.
+..kddddddddddk..
+...kkeeeeeekk...
+.....kkkkkk.....
+................`,
+book:`
+................
+..kkkkkkkkkkkk..
+..kaaaaaaaaaawk.
+..kaayyyyyyaawk.
+..kaaaaaaaaaawk.
+..kaawkaawkaawk.
+..kaakkaakkaawk.
+..kapaaaaaapawk.
+..kaaaakkaaaawk.
+..kaaaaaaaaaawk.
+..kbbbbbbbbbbwk.
+..kkkkkkkkkkkkk.
+....kk....kk....
+................
+................
+................`,
+sprout:`
+.....kk..kk.....
+....kggk.kggk...
+.....kgkkkgk....
+.......kk.......
+.....kkkkkk.....
+...kkaaaaaakk...
+..kcaaaaaaaaak..
+.kcaaaaaaaaaaak.
+.kaaawkaaawkaak.
+.kaaakkaaakkaak.
+.kapaaaaaaaapak.
+.kaaaaakkaaaaak.
+..kbaaaaaaaabk..
+...kkbbbbbbkk...
+....kk....kk....
+................`,
+orb:`
+................
+.....kkkkkk.....
+...kkcaaaaakk...
+..kcaaaaaaaaak..
+.kcaaaaaaaaaaak.
+kddddddddddddddk
+.kaawkaaaawkaak.
+.kaakkaaaakkaak.
+.kapaaaaaaaapak.
+.kaaaaakkaaaaak.
+..kbaaaaaaaabk..
+...kkbbbbbbkk...
+.....kkkkkk.....
+................
+................
+................`,
+rock:`
+................
+......kkk.......
+.....kbbbk......
+...kkkbbbkkk....
+..kaaaaaaaaakk..
+.kcaaaaaaaaaaak.
+.kaaawkaaawkaak.
+.kaaakkaaakkaak.
+kaapaaaaaaaapaak
+kaaaaaakkaaaaaak
+.kbaaaaaaaaaabk.
+..kbbbbbbbbbbk..
+...kkkkkkkkkk...
+................
+................
+................`,
+crown:`
+....k.k.k.k.....
+....kykykyk.....
+....kyyyyyk.....
+....kkkkkkk.....
+...kaaaaaaak....
+..kcaaaaaaaak...
+.kcaaaaaaaaaak..
+.kaawkaaawkaak..
+.kaakkaaakkaak..
+.kapaaaaaaapak..
+.kaaaakkkaaaak..
+..kbaaaaaaabk...
+...kbbbbbbbk....
+....kk...kk.....
+................
+................`,
+star:`
+....kkkkkkk.....
+...kyyyyyyyk....
+....kkkkkkk.....
+................
+...kkcccccckk...
+..kcaaaaaaaack..
+.kcaaaaaaaaaack.
+.kaaawkaaawkaak.
+.kaaakkaaakkaak.
+.kapaaaaaaaapak.
+.kaaaaakkaaaaak.
+..kaaaaaaaaaak..
+...kkbbbbbbkk...
+.....kkkkkk.....
+y..............y
+................`,
+sun:`
+.......y........
+..y....y....y...
+...y..kkkk.y....
+....kkyyyykk....
+...kyyyyyyyyk...
+yy.kyywkywkyk.yy
+...kyykkykkyk...
+...kypyyyyypk...
+...kyyykkyyyk...
+....kyyyyyyk....
+.....kkkkkk.....
+...y...y...y....
+..y....y....y...
+................
+................
+................`,
+moon:`
+................
+.....kkkkkk.....
+...kkaaaacckk...
+..kaaaaaacccck..
+.kaaaaaaaacccck.
+.kaaawkaaawkcck.
+.kaaakkaaakkcck.
+.kapaaaaaaapcck.
+.kaaaaakkaaacck.
+..kaaaaaaaaacck.
+...kkbbbbbbkk...
+.....kkkkkk.....
+.y...........y..
+................
+................
+................`,
+elephant:`
+....kkkkkkkk....
+..kkaaaaaaaakk..
+.kbbkaaaaaakbbk.
+kbbbkaaaaaakbbbk
+kbbbkwkaawkkbbbk
+kbbbkkkaakkkbbbk
+.kbbkpaaaapkbbk.
+..kkkwaaaawkkk..
+....kkaaaakk....
+.....kaaak......
+..kkkkaaakkkk...
+.kaaaakaakaaak..
+.kaaaaaaaaaaak..
+.kaak.kkkk.kak..
+.kkk........kk..
+................`};
+for(const k in TPL)TPL[k]=rowsOf(TPL[k]);
+function backRows(rows){return rows.map((r,i)=>{const c=[...r];const a=r.indexOf("k"),z=r.lastIndexOf("k");if(i>=4&&i<=11&&a>=0)for(let j=a+1;j<z;j++){if("kwp".includes(c[j])){const pv=c[j-1];c[j]=(pv&&!".k".includes(pv))?pv:"a"}}return c.join("")})}
+const SC={};
+function monSprite(id,back){if(EDEF[id])return evoSprite(id,back);const key=id+(back?"|b":"");if(SC[key])return SC[key];const D=DEF(id),c=D.c;
+  let rows=TPL[D.sh]||TPL.drop;if(back)rows=backRows(rows);
+  let cv=mk(rows,{a:HX(c),b:HX(shd(c,.7)),c:HX(lgt(c,.5)),d:HX(lgt(c,.55)),e:HX(shd(c,.82))});
+  if(D.fused){const o=document.createElement("canvas");o.width=22;o.height=20;const g=o.getContext("2d");g.drawImage(cv,3,3);const c2=HX(D.c2);
+    g.fillStyle=BASEPAL.k;g.fillRect(0,16,22,3);g.fillStyle=c2;g.fillRect(1,17,20,1);
+    for(const[x,y]of[[1,2],[19,2],[10,0]]){g.fillStyle=BASEPAL.k;g.fillRect(x-1,y-1,4,4);g.fillStyle=c2;g.fillRect(x,y,2,2)}cv=o}
+  SC[key]=cv;return cv}
+function tintOf(cv,col){const o=document.createElement("canvas");o.width=cv.width;o.height=cv.height;const g=o.getContext("2d");g.drawImage(cv,0,0);g.globalCompositeOperation="source-in";g.fillStyle=col;g.fillRect(0,0,o.width,o.height);return o}
+/* ภูตร่างอีโว: ใช้ร่างก่อนหน้า + ขอบเรืองแสง + มงกุฎ/ดาว ร่าง 3 ตัวใหญ่ขึ้นและมีปีก */
+function evoSprite(id,back){const key="E|"+id+(back?"|b":"");if(SC[key])return SC[key];const D=EDEF[id],st=D.stage;
+  const base=monSprite(D.base,back),gold="#ffd23f",glow=st>=3?gold:"#fff8e8";
+  const pad=st>=3?4:2,top=st>=3?6:4,o=document.createElement("canvas");o.width=base.width+pad*2;o.height=base.height+top+1;const g=o.getContext("2d");
+  if(st>=3){const W=o.width,y0=top+5;g.fillStyle=BASEPAL.k;for(const s of[-1,1]){const x0=s<0?0:W-5;for(let i=0;i<5;i++){const h=5-i;g.fillRect(s<0?x0+i:x0+4-i,y0-h+3,1,h+2)}}
+    g.fillStyle=gold;for(const s of[-1,1]){const x0=s<0?1:W-5;for(let i=0;i<4;i++){const h=4-i;g.fillRect(s<0?x0+i:x0+3-i,y0-h+4,1,h)}}}
+  const ol=tintOf(base,glow);for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])g.drawImage(ol,pad+dx,top+dy);
+  const k=tintOf(base,BASEPAL.k);g.globalAlpha=.0;g.drawImage(k,pad,top);g.globalAlpha=1;g.drawImage(base,pad,top);
+  const cx=Math.floor(o.width/2);
+  if(st>=3){const cr=["k.k.k.k","kgkgkgk","kgggggk","kkkkkkk"];cr.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch===".")return;g.fillStyle=ch==="g"?gold:BASEPAL.k;g.fillRect(cx-3+x,y,1,1)}))}
+  else{const sr=["..k..",".kgk.","kgggk",".kgk.","..k.."];sr.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch===".")return;g.fillStyle=ch==="g"?gold:BASEPAL.k;g.fillRect(cx-2+x,y,1,1)}))}
+  SC[key]=o;return o}
+function whiteOf(cv){if(cv._w)return cv._w;const o=document.createElement("canvas");o.width=cv.width;o.height=cv.height;const g=o.getContext("2d");g.drawImage(cv,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#fff8e8";g.fillRect(0,0,o.width,o.height);cv._w=o;return o}
+const PL={
+front:mk(rowsOf(`
+.....kkkkkk.....
+....khhhhhhk....
+...khhhhhhhhk...
+...khhhhhhhhk...
+...kssssssssk...
+...kskssssksk...
+...kskssssksk...
+...kpssssssp....
+....kssssssk....
+...kwwwrrwwwk...
+..kswwwrrwwwsk..
+..kswwwwwwwwsk..
+...knnnnnnnnk...
+...knnk..knnk...
+...kkkk..kkkk...`)),
+back:mk(rowsOf(`
+.....kkkkkk.....
+....khhhhhhk....
+...khhhhhhhhk...
+...khhhhhhhhk...
+...khhhhhhhhk...
+...khhhhhhhhk...
+...kshhhhhhsk...
+....kshhhhsk....
+....kssssssk....
+...krrrrrrrrk...
+..ksrrrrrrrrsk..
+..kswrrrrrrwsk..
+...knnnnnnnnk...
+...knnk..knnk...
+...kkkk..kkkk...`)),
+side:mk(rowsOf(`
+.....kkkkk......
+....khhhhhk.....
+...khhhhhhhk....
+...khhhhhhhk....
+...khhhsssssk...
+...khhssksssk...
+...khhssksssk...
+....khsssssk....
+.....kssssk.....
+....krwwwwk.....
+....krwwwsk.....
+....krwwwsk.....
+....knnnnnk.....
+....knk.knk.....
+....kkk.kkk.....`))};
+function npcSprite(robe){return mk(rowsOf(`
+......kkkk......
+.....kyyyyk.....
+....kyyyyyyk....
+...kkkkkkkkkk...
+....khhhhhhk....
+....kssssssk....
+....kskssksk....
+....kpsssspk....
+.....kssssk.....
+....kaaaaaak....
+...kaaaaaaaak...
+...kaawaawaak...
+...kaaaaaaaak...
+..kaaaaaaaaaak..
+..kkkkkkkkkkkk..`),{a:HX(robe)})}
+const TREE=c=>mk(rowsOf(`
+.....kkkkkk.....
+...kkggggggkk...
+..kgggggcggggk..
+.kgggcggggggggk.
+.kggggggggcgggk.
+kgggggggggggggGk
+kggcgggggggggGGk
+.kgggggggggGGGk.
+..kGGgggggGGGk..
+...kkGGGGGGkk...
+.....kktt kk....
+......ktk.......
+......ktk.......
+.....kttk.......`),{g:HX(c[0]),G:HX(c[1]),c:HX(c[2])});
+const TREES={samas:TREE([0x5cc45a,0x2f8a47,0xa8e88a]),samas2:TREE([0x4aa85a,0x2a7a40,0xb6e88a]),sara:TREE([0x6fb0b8,0x3f7f8a,0xa8dde0]),nik:TREE([0xb07ad6,0x7a4ab0,0xffb3d9])};
+const ROCK=c=>mk(rowsOf(`
+....kkkk....
+..kkccaakk..
+.kcaaaaaaak.
+kcaaaaaaabak
+kaaaaaaabbak
+.kbbbbbbbbk.
+..kkkkkkkk..`),{a:HX(c),b:HX(shd(c,.72)),c:HX(lgt(c,.4))});
+const ROCKS={sara:ROCK(0x8a9aa6),pay:ROCK(0xd08a4a)};
+const CRYS=mk(rowsOf(`
+..kk..
+.kwck.
+kwccck
+kcccck
+kccaak
+kcaaak
+.kaak.
+..kk..`),{c:"#8fe6ff",a:"#4fb6e0"});
+const CACT=mk(rowsOf(`
+...kk...
+..kggk..
+k.kggk..
+gk.kggk.k
+kgkggkgk
+.kgggggk
+..kggk..
+..kggk..
+..kkkk..`),{g:"#5f9a4a"});
+const LANT=mk(rowsOf(`
+.kkkk.
+kyyyyk
+.kkkk.
+.krrk.
+.krrk.
+.krrk.
+.krrk.
+.krrk.
+kkkkkk`));
+const ORBS=mk(rowsOf(`
+..kkkk..
+.krrrrk.
+krrwrrrk
+kkkwwkkk
+kwwkkwwk
+kwwwwwwk
+.kwwwwk.
+..kkkk..`));
+
+/* =========================================================
+   4) โลกพิกเซล
+   ========================================================= */
+function srng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const PPU=8,OFF=52,MAPW=104*PPU;
+const mx=v=>Math.round((v+OFF)*PPU);
+const COL=[],PATCH=[],NPC=[],TREEPOS=[];
+const PLAZA_R=11,B=48;
+const HEAL={x:0,z:0},ALTAR={x:-6.5,z:3.5},GATE={x:0,z:-10};
+function nearPath(x,z){const ax=Math.abs(x),az=Math.abs(z);return Math.abs(ax-az)/Math.SQRT2<2.6&&ax<45&&az<45}
+let MAP=null;
+function buildWorld(){
+  const c=document.createElement("canvas");c.width=c.height=MAPW;const g=c.getContext("2d");const r=srng(21);
+  const R_=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  const disc=(cx,cy,rx,col,ry=rx)=>{g.fillStyle=col;for(let dy=-ry;dy<=ry;dy++){const hw=Math.round(rx*Math.sqrt(Math.max(0,1-(dy/ry)**2)));g.fillRect(Math.round(cx-hw),Math.round(cy+dy),hw*2,1)}};
+  const stamp=(s,wx,wz,flip)=>{const x=mx(wx)-(s.width>>1),y=mx(wz)-s.height+2;if(flip){g.save();g.translate(x+s.width,y);g.scale(-1,1);g.drawImage(s,0,0);g.restore()}else g.drawImage(s,x,y)};
+  // ground
+  const ZC={samas:["#8fd878","#7cc868"],sara:["#b5d3e0","#a2c4d4"],pay:["#f3c992","#e6b77e"],nik:["#d8c3f0","#c8b0e6"]};
+  R_(0,0,MAPW,MAPW,"#7fd06a");
+  for(const k in ZONES){const Z=ZONES[k];const x0=Z.sx<0?0:MAPW/2,y0=Z.sz<0?0:MAPW/2;R_(x0,y0,MAPW/2,MAPW/2,ZC[k][0]);
+    for(let y=y0;y<y0+MAPW/2;y+=6)for(let x=x0+((y/6)%2)*3;x<x0+MAPW/2;x+=6)R_(x+1,y+2,1,1,ZC[k][1])}
+  // paths
+  for(const k in ZONES){const Z=ZONES[k];for(let t=6;t<=43;t+=.06){const x=mx(Z.sx*t),y=mx(Z.sz*t);R_(x-15,y-15,30,30,"#c69a5b")}
+    for(let t=6;t<=43;t+=.06){const x=mx(Z.sx*t),y=mx(Z.sz*t);R_(x-13,y-13,26,26,"#e8cf96")}}
+  // plaza
+  disc(mx(0),mx(0),PLAZA_R*PPU,"#bfae8a");disc(mx(0),mx(0),PLAZA_R*PPU-3,"#e9dfc8");
+  for(let a=0;a<64;a++){const an=a/64*Math.PI*2;R_(mx(Math.cos(an)*7.5)-1,mx(Math.sin(an)*7.5)-1,3,3,"#d4c6a6")}
+  disc(mx(0),mx(0),4.4*PPU,"#d4c6a6");
+  // grass patches
+  const PP=[[14,30,5],[30,14,5],[12,42,4.2],[42,12,4.2]];
+  for(const k in ZONES){const Z=ZONES[k];for(const[a,b,rr]of PP)PATCH.push({x:Z.sx*a,z:Z.sz*b,r:rr,zone:k})}
+  const GC={samas:["#3f9a4a","#5cc45a","#2a7a40"],sara:["#4f8f88","#6fb8b0","#3a706a"],pay:["#b07a32","#d09a4a","#8a5a20"],nik:["#8a5fb8","#a77ad6","#6a40a0"]};
+  for(const p of PATCH){const C=GC[p.zone],cx=mx(p.x),cy=mx(p.z),rp=p.r*PPU;disc(cx,cy,rp+3,C[2]);disc(cx,cy,rp,C[0]);
+    for(let y=-rp;y<rp;y+=6)for(let x=-rp;x<rp;x+=5){if(x*x+y*y>(rp-3)**2)continue;const ox=cx+x+((y/6|0)%2)*2,oy=cy+y;R_(ox,oy+1,1,4,C[1]);R_(ox+1,oy,1,5,C[1]);R_(ox+2,oy+2,1,3,C[1]);R_(ox,oy+5,3,1,C[2])}}
+  // static objects list (sorted by z)
+  const objs=[];
+  const ok=(x,z)=>Math.hypot(x,z)>PLAZA_R+2&&!nearPath(x,z)&&!PATCH.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+1.2)&&Math.hypot(Math.abs(x)-42,Math.abs(z)-42)>5.5&&Math.abs(x)<47&&Math.abs(z)<47;
+  const scatter=(k,n,f)=>{const Z=ZONES[k];let i=0,t=0;while(i<n&&t<n*40){t++;const x=Z.sx*(6+r()*42),z=Z.sz*(6+r()*42);if(ok(x,z)){f(x,z);i++}}};
+  const tree=(x,z,s)=>{objs.push({z,f:()=>{disc(mx(x)+2,mx(z),9,"rgba(0,0,0,.18)",3);stamp(s,x,z)}});TREEPOS.push({x,z,s});COL.push({x,z,r:.8})};
+  scatter("samas",70,(x,z)=>tree(x,z,r()<.5?TREES.samas:TREES.samas2));
+  scatter("sara",34,(x,z)=>{objs.push({z,f:()=>stamp(ROCKS.sara,x,z)});COL.push({x,z,r:.8})});
+  scatter("sara",22,(x,z)=>{objs.push({z,f:()=>stamp(CRYS,x,z)});COL.push({x,z,r:.5})});
+  scatter("sara",14,(x,z)=>tree(x,z,TREES.sara));
+  scatter("pay",12,(x,z)=>{const s=2.5+r()*2;objs.push({z,f:()=>{const h=s*PPU*1.3,w=s*PPU,bx=mx(x),by=mx(z);for(let i=0;i<h;i++){const hw=Math.round(w*i/h);R_(bx-hw,by-h+i,hw*2,1,i<h*.28?"#fff3e0":(i%7<1?"#b06a2a":"#c97a3a"));R_(bx-hw,by-h+i,1,1,"#24203a");R_(bx+hw-1,by-h+i,1,1,"#24203a")}}});COL.push({x,z,r:s*.9})});
+  scatter("pay",30,(x,z)=>{objs.push({z,f:()=>stamp(ROCKS.pay,x,z)});COL.push({x,z,r:.7})});
+  scatter("pay",16,(x,z)=>{objs.push({z,f:()=>stamp(CACT,x,z)});COL.push({x,z,r:.45})});
+  scatter("nik",44,(x,z)=>tree(x,z,TREES.nik));
+  scatter("nik",14,(x,z)=>{objs.push({z,f:()=>stamp(LANT,x,z)});COL.push({x,z,r:.45})});
+  // pond
+  objs.push({z:37,f:()=>{disc(mx(26),mx(40),5*PPU+3,"#24203a",3.5*PPU+3);disc(mx(26),mx(40),5*PPU,"#4aa8e0",3.5*PPU);R_(mx(24),mx(39),8,1,"#c8ecff");R_(mx(28),mx(41),6,1,"#c8ecff")}});COL.push({x:24,z:40,r:3},{x:28,z:40,r:3});
+  // fountain
+  objs.push({z:1,f:()=>{disc(mx(0),mx(0),15,"#24203a");disc(mx(0),mx(0),13,"#bfb3a0");disc(mx(0),mx(0),10,"#4aa8e0");R_(mx(0)-2,mx(0)-12,4,12,"#cfc4b0");R_(mx(0)-5,mx(0)-14,10,3,"#cfc4b0");R_(mx(0)-6,mx(0)+2,3,1,"#c8ecff");R_(mx(0)+3,mx(0)-3,4,1,"#c8ecff")}});COL.push({x:0,z:0,r:1.8});
+  // altar
+  objs.push({z:ALTAR.z+1,f:()=>{const x=mx(ALTAR.x),y=mx(ALTAR.z);disc(x,y,12,"#24203a",7);disc(x,y,10,"#857099",5);R_(x-9,y-4,18,4,"#a48fbf");R_(x-11,y-16,3,12,"#6d5a8f");R_(x+8,y-16,3,12,"#6d5a8f")}});COL.push({x:ALTAR.x,z:ALTAR.z,r:1.5});
+  // gate
+  objs.push({z:GATE.z+.5,f:()=>{const x=mx(GATE.x),y=mx(GATE.z);for(const s of[-1,1]){R_(x+s*18-4,y-30,8,32,"#24203a");R_(x+s*18-3,y-29,6,30,"#e5482f")}R_(x-26,y-36,52,7,"#24203a");R_(x-25,y-35,50,5,"#b5402a");R_(x-22,y-30,44,2,"#ffd23f")}});
+  for(const k of[-1,1])COL.push({x:GATE.x+k*2.2,z:GATE.z,r:.7});
+  // mountains border
+  for(let i=-52;i<=52;i+=6)for(const[x,z]of[[i,-51],[i,51],[-51,i],[51,i]]){objs.push({z,f:()=>{const h=34,w=28,bx=mx(x),by=mx(z)+10;for(let j=0;j<h;j++){const hw=Math.round(w*j/h);R_(bx-hw,by-h+j,hw*2,1,j<9?"#fff8e8":"#4f9a5a");R_(bx-hw,by-h+j,1,1,"#24203a");R_(bx+hw-1,by-h+j,1,1,"#24203a")}}})}
+  // shrines
+  for(const k in ZONES){const Z=ZONES[k],x=Z.sx*42,z=Z.sz*42;
+    objs.push({z:z-2,f:()=>{disc(mx(x),mx(z),3.4*PPU+2,"#24203a");disc(mx(x),mx(z),3.4*PPU,"#cdbfa3");const px=mx(x),py=mx(z-Z.sz*1.6);for(const s of[-1,1]){R_(px+s*19-3,py-28,6,28,"#24203a");R_(px+s*19-2,py-27,4,26,HX(Z.robe))}R_(px-26,py-32,52,6,"#24203a");R_(px-25,py-31,50,4,"#3b2a44")}});
+    if(k==="sara"){objs.push({z:z-4,f:()=>{disc(mx(x+4),mx(z-5),7*PPU,"#24203a",5*PPU);disc(mx(x+4),mx(z-5),7*PPU-2,"#6f7f8a",5*PPU-2);R_(mx(x+4)-12,mx(z-1)-14,24,14,"#1a1826")}});COL.push({x:x+4,z:z-5,r:6})}
+    NPC.push({k,x,z:z-Z.sz*.2,spr:npcSprite(Z.robe)});COL.push({x,z:z-Z.sz*.2,r:.9})}
+  objs.sort((a,b)=>a.z-b.z);for(const o of objs)o.f();
+  MAP=c;
+}
+
+/* =========================================================
+   5) สถานะเกม + บันทึก
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RND=Math.random,pick=a=>a[RND()*a.length|0];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=RND()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const SAVE="phut_akson_v1";
+let S=null;
+function newState(starter){return{mons:[{id:starter,lv:3,hp:0}],dex:{[starter]:1},badges:{},pos:{x:0,z:4},won:0}}
+/* เลเวลสูงสุด 100 · เลเวลมีผลจริง: ภูตเลเวลสูงตีแรงขึ้น ศัตรูเลเวลสูงตีแรงและอึดขึ้น */
+const LV_MAX=100;
+const topLv=()=>S.mons.reduce((a,m)=>Math.max(a,m.lv),1);
+const myPow=m=>Math.floor(m.lv/25);
+const foeDmg=()=>1+Math.floor(BT.foe.lv/20);
+function lvUp(m,n){if(!m)return 0;const b=m.lv;m.lv=Math.min(LV_MAX,m.lv+n);m.hp=Math.min(maxHp(m),m.hp+(m.lv-b));return m.lv-b}
+const lvTxt=m=>m.lv>=LV_MAX?"Lv 100 MAX":"Lv "+m.lv;
+function maxHp(m){const D=DEF(m.id),st=D.stage||1;return 4+Math.floor(m.lv/3)+(D.fused?3:0)+(st===2?1:st>=3?6:0)}
+function team(){return S.mons.slice(0,4)}
+function leadMon(){return team().find(m=>m.hp>0)}
+function healAll(){for(const m of S.mons)m.hp=maxHp(m)}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.mons&&s.mons.length&&s.mons.every(m=>DEF(m.id)))return s}catch(e){}return null}
+let AC=null;
+/* ---------- เสียง: เพลงพื้นหลังแบบชิปทูน 8-bit + เสียงโจมตีหนัก ---------- */
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+let NOISE=null;function noiseBuf(){if(NOISE)return NOISE;const a=ac(),b=a.createBuffer(1,a.sampleRate*.6|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NOISE=b}
+const mfq=n=>440*Math.pow(2,(n-69)/12);
+function tone(dest,type,f,t,dur,vol,slideTo){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.03)}
+function noiseHit(dest,t,dur,vol,ftype,freq,freqTo){const a=ac(),s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf();f.type=ftype;f.frequency.setValueAtTime(freq,t);if(freqTo)f.frequency.exponentialRampToValueAtTime(freqTo,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f).connect(g).connect(dest);s.start(t);s.stop(t+dur+.03)}
+let SFX=null;function sfxOut(){if(SFX)return SFX;const a=ac(),c=a.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=4;c.connect(a.destination);return SFX=c}
+/* เสียงโจมตีหนัก: ตุ้บต่ำ + เสียงกระแทกแตก + ก้องท้าย ยิ่งดาเมจสูงยิ่งหนัก */
+function smash(power){try{const a=ac(),t=a.currentTime+.01,d=sfxOut(),v=power>=2?1:.8;
+  tone(d,"sine",190,t,.32,.9*v,36);tone(d,"square",120,t,.14,.22*v,40);
+  noiseHit(d,t,.26,.7*v,"lowpass",1600,180);noiseHit(d,t,.05,.45*v,"highpass",3000);
+  if(power>=2){tone(d,"sawtooth",82,t+.03,.38,.2,28);noiseHit(d,t+.04,.4,.25,"bandpass",500,120)}}catch(e){}}
+function whoosh(){try{const a=ac(),t=a.currentTime;noiseHit(sfxOut(),t,.2,.28,"bandpass",350,2400)}catch(e){}}
+// เพลง: โน้ตเป็นเลข MIDI ทีละจังหวะเขบ็ต 1 ชั้น, 0 = เงียบ; กลอง k=กลองใหญ่ s=สแนร์ h=ฉาบ
+const SONGS={
+ world:{bpm:132,lv:.045,lead:[72,0,76,79,76,0,74,72, 77,0,76,74,72,0,69,0, 71,0,74,79,77,0,74,71, 72,76,79,84,79,0,0,0, 69,0,72,76,74,0,72,69, 72,0,77,0,76,74,72,0, 74,0,71,74,79,77,76,74, 72,0,0,67,72,0,0,0],
+   bass:[48,55,52,55,48,55,52,55, 41,48,45,48,41,48,45,48, 43,50,47,50,43,50,47,50, 48,55,52,55,48,55,52,55, 45,52,48,52,45,52,48,52, 41,48,45,48,41,48,45,48, 43,50,47,50,43,50,47,50, 48,55,52,55,48,43,48,0],
+   dr:"k.h.s.h.k.k.s.h."},
+ battle:{bpm:168,lv:.04,lead:[81,0,79,81,76,0,72,76, 77,0,76,77,72,0,69,72, 79,0,77,79,74,0,71,74, 76,0,75,76,80,0,83,80, 69,72,76,81,79,76,72,76, 65,69,72,77,76,72,69,72, 67,71,74,79,77,74,71,74, 76,0,80,0,83,0,88,0],
+   bass:[45,57,45,57,45,57,45,57, 41,53,41,53,41,53,41,53, 43,55,43,55,43,55,43,55, 40,52,40,52,40,52,44,47, 45,57,45,57,45,57,45,57, 41,53,41,53,41,53,41,53, 43,55,43,55,43,55,43,55, 40,52,40,52,44,47,40,52],
+   dr:"khshkhshkhshkhsh"},
+ boss:{bpm:184,lv:.04,up:12,from:"battle"}
+};
+const MUS={on:true,want:null,cur:null,timer:null,step:0,next:0,gain:null};
+try{MUS.on=localStorage.getItem("phut_music")!=="0"}catch(e){}
+function musicPlay(name){MUS.want=name;if(!MUS.on||!name){musicHalt();return}if(MUS.cur===name)return;musicHalt();
+  try{const a=ac();MUS.cur=name;MUS.gain=a.createGain();MUS.gain.gain.value=1;MUS.gain.connect(a.destination);MUS.step=0;MUS.next=a.currentTime+.08;MUS.timer=setInterval(musTick,25);musTick()}catch(e){}}
+function musicHalt(){clearInterval(MUS.timer);MUS.timer=null;MUS.cur=null;const g=MUS.gain;MUS.gain=null;if(g){try{g.gain.setTargetAtTime(0,AC.currentTime,.06);setTimeout(()=>g.disconnect(),500)}catch(e){}}}
+function musicToggle(){MUS.on=!MUS.on;try{localStorage.setItem("phut_music",MUS.on?"1":"0")}catch(e){}musicPlay(MUS.want);renderMusBtn()}
+function renderMusBtn(){const b=$("bMus");if(!b)return;b.textContent="♪";b.title=MUS.on?"ปิดเพลง (M)":"เปิดเพลง (M)";b.style.textDecoration=MUS.on?"none":"line-through";b.style.opacity=MUS.on?1:.55}
+function musTick(){if(!MUS.gain)return;const a=AC,def=SONGS[MUS.cur],S_=def.from?{...SONGS[def.from],...def}:def,g=MUS.gain,sd=60/S_.bpm/2,len=S_.lead.length,up=S_.up||0;
+  if(MUS.next<a.currentTime-.2)MUS.next=a.currentTime+.05;
+  while(MUS.next<a.currentTime+.15){const i=MUS.step%len,t=MUS.next,n=S_.lead[i],b=S_.bass[i],dch=S_.dr[i%S_.dr.length];
+    if(n){tone(g,"square",mfq(n+up),t,sd*.85,S_.lv);tone(g,"square",mfq(n+up)*1.005,t,sd*.6,S_.lv*.35)}
+    if(b)tone(g,"triangle",mfq(b),t,sd*.95,.16);
+    if(dch==="k")tone(g,"sine",150,t,.13,.32,42);
+    if(dch==="s"){noiseHit(g,t,.1,.13,"highpass",1400);tone(g,"triangle",220,t,.06,.08,120)}
+    if(dch==="h"||dch==="k"&&i%2)noiseHit(g,t,.03,.035,"highpass",7000);
+    MUS.step++;MUS.next+=sd}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)musicHalt();else musicPlay(MUS.want)});
+function beep(t){try{AC=ac();const seq={ok:[523,659,784],bad:[260,180],hit:[180,120],catch:[660,880,1046,1318],heal:[523,784,1046],win:[523,659,784,1046,1318]}[t]||[440];seq.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;const st=AC.currentTime+i*.08;g.gain.setValueAtTime(.06,st);g.gain.exponentialRampToValueAtTime(.001,st+.18);o.connect(g).connect(AC.destination);o.start(st);o.stop(st+.2)})}catch(e){}}
+const THC={};
+function thumb(id){return THC[id]||(THC[id]=monSprite(id).toDataURL())}
+
+/* =========================================================
+   6) วาดจอ + ลูปหลัก
+   ========================================================= */
+const cv=$("cv"),ctx=cv.getContext("2d");
+let VW=320,VH=180;
+/* วาดบนแคนวาสความละเอียดจริงของจอ แล้วขยายพิกเซลเกมด้วย Z เท่า: กล้องเลื่อนได้ทีละพิกเซลจอ ภาพจึงไม่กระตุกเป็นขั้น ๆ */
+let Z=1;const snap=v=>Math.round(v*Z)/Z;
+function resize(){const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);
+  Z=Math.max(1,Math.round((W>=H?H:W)/180));cv.width=W;cv.height=H;VW=W/Z;VH=H/Z;ctx.setTransform(Z,0,0,Z,0,0);ctx.imageSmoothingEnabled=false}
+addEventListener("resize",resize);resize();
+buildWorld();
+const P={x:0,z:4,dir:"front",flip:false,moving:0,walk:0,grassAcc:0,grassNeed:7,fx:0,fz:5};
+let mode="title",T=0,last=0,BT=null;
+const keys=new Set(),joy={x:0,y:0};
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+  if(!$("modal").classList.contains("hide")){if(k==="escape"&&modalClose)modalClose();if(k==="enter"||k===" "){const b=$("win").querySelector("[data-def]");if(b)b.click()}return}
+  if(mode==="battle"){battleKey(k);return}
+  if(k==="m")musicToggle();
+  if(mode==="world"){if(k==="e"||k==="enter"||k===" ")act();if(k==="t")openTeam()}
+  keys.add(k)});
+addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));addEventListener("blur",()=>keys.clear());
+{const jb=$("joy"),kn=$("knob");let id=null;const mv=e=>{const r=jb.getBoundingClientRect(),R_=r.width/2;let dx=(e.clientX-r.left-R_)/R_,dy=(e.clientY-r.top-R_)/R_;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}joy.x=dx;joy.y=dy;kn.style.transform=`translate(${dx*R_*.6}px,${dy*R_*.6}px)`};
+ jb.addEventListener("pointerdown",e=>{id=e.pointerId;jb.setPointerCapture(id);mv(e)});jb.addEventListener("pointermove",e=>{if(e.pointerId===id)mv(e)});
+ const up=e=>{if(e.pointerId!==id)return;id=null;joy.x=joy.y=0;kn.style.transform=""};jb.addEventListener("pointerup",up);jb.addEventListener("pointercancel",up)}
+$("abtn").onclick=()=>{if(mode==="world")act()};
+$("bMus").onclick=()=>musicToggle();$("bTeam").onclick=()=>openTeam();$("bDex").onclick=()=>openDex();
+const touch=matchMedia("(pointer:coarse)").matches;
+function inputVec(){let x=(keys.has("arrowright")||keys.has("d")?1:0)-(keys.has("arrowleft")||keys.has("a")?1:0),y=(keys.has("arrowdown")||keys.has("s")?1:0)-(keys.has("arrowup")||keys.has("w")?1:0);
+  if(Math.abs(joy.x)+Math.abs(joy.y)>.08){x=joy.x;y=joy.y}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return[x,y]}
+function zoneAt(x,z){if(Math.hypot(x,z)<PLAZA_R+1)return null;return z<0?(x<0?"samas":"sara"):(x<0?"pay":"nik")}
+
+function updateWorld(dt){
+  const[ix,iz]=inputVec(),m=Math.hypot(ix,iz),sp=7.2;
+  P.moving=m>.1;
+  if(P.moving){if(Math.abs(ix)>Math.abs(iz)){P.dir="side";P.flip=ix<0}else P.dir=iz<0?"back":"front";
+    let nx=P.x+ix*sp*dt,nz=P.z+iz*sp*dt;
+    for(const c of COL){const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz),rr=c.r+.45;if(d<rr&&d>0){nx=c.x+dx/d*rr;nz=c.z+dz/d*rr}}
+    if(!(S.won||Object.keys(S.badges).length>=4)){const dx=nx-GATE.x,dz=nz-GATE.z;if(Math.abs(dx)<1.6&&Math.abs(dz)<.8)nz=GATE.z+(dz<0?-.8:.8)}
+    nx=Math.max(-B,Math.min(B,nx));nz=Math.max(-B,Math.min(B,nz));
+    const moved=Math.hypot(nx-P.x,nz-P.z);P.x=nx;P.z=nz;P.walk+=moved;
+    const inG=PATCH.find(p=>Math.hypot(p.x-P.x,p.z-P.z)<p.r);
+    if(inG&&leadMon()){P.grassAcc+=moved;if(P.grassAcc>P.grassNeed){P.grassAcc=0;P.grassNeed=5+RND()*7;encounter(inG.zone);return}}
+  }
+  const tx=P.x-(P.dir==="side"?(P.flip?-1.6:1.6):0),tz=P.z-(P.dir==="front"?1.4:P.dir==="back"?-1.4:0);
+  P.fx+=(tx-P.fx)*Math.min(1,dt*5);P.fz+=(tz-P.fz)*Math.min(1,dt*5);
+  let pr=null;const d=o=>Math.hypot(o.x-P.x,o.z-P.z);
+  if(d(HEAL)<3.2)pr={t:"พักฟื้นภูตทั้งทีมที่น้ำพุ",a:"heal"};
+  else if(d(ALTAR)<3)pr={t:"ใช้แท่นหลอมรวมภูต",a:"altar"};
+  else if(d(GATE)<3.4){const n=Object.keys(S.badges).length;pr=n>=4?{t:"เข้าสู่ลานประลอง FUSION DUEL",a:"gate"}:{t:`ประตูลานประลอง ต้องมีเหรียญ 4 เหรียญ (มี ${n})`,a:null}}
+  else for(const n of NPC){if(d(n)<3.6){const Z=ZONES[n.k];pr=S.badges[n.k]?{t:`${Z.bn}: แพ้เธอไปแล้ว ไม่มีเหรียญให้อีก ไปท้าเจ้าสำนักอื่นเถอะ${bossLeft()}`,a:null}:{t:`ท้าประลอง ${Z.bn} เจ้าสำนัก${Z.n}`,a:"boss:"+n.k};break}}
+  P.prompt=pr;const pe=$("prompt");
+  if(pr){pe.classList.remove("hide");const html=esc(pr.t)+(pr.a?(touch?" · แตะ A":" <kbd>E</kbd>"):"");if(pe._h!==html){pe.innerHTML=html;pe._h=html}}else pe.classList.add("hide");
+  const zn=zoneAt(P.x,P.z),zt=zn?ZONES[zn].n:"ลานกลาง";if($("zname").textContent!==zt)$("zname").textContent=zt;
+  if((T|0)%5===0&&!P._sv){S.pos={x:P.x,z:P.z};save();P._sv=1}else if((T|0)%5)P._sv=0;
+}
+function bossLeft(){const l=Object.keys(ZONES).filter(k=>!S.badges[k]).map(k=>ZONES[k].n);return l.length?` (เหลือ: ${l.join(" · ")})`:" · ครบ 4 เหรียญแล้ว ไปที่ประตูลานประลอง!"}
+function act(){const pr=P.prompt;if(!pr||!pr.a)return;
+  if(pr.a==="heal"){healAll();save();beep("heal");toast("ภูตทุกตัวหายเหนื่อยแล้ว!");renderLead()}
+  else if(pr.a==="altar")openFusion();
+  else if(pr.a==="gate")victory();
+  else if(pr.a.startsWith("boss:")){const k=pr.a.slice(5);if(S.badges[k]){toast("ปราบเจ้าสำนักนี้ไปแล้ว ไปท้าสำนักอื่นแทน");return}if(!leadMon()){toast("ภูตหมดแรง ไปพักที่น้ำพุก่อน");return}flashTo(()=>startBattle(ZONES[k].boss,k,true))}}
+let toastT=0;function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,2400)}
+
+function put(sp,x,y,flip,scale=1){const w=sp.width*scale,h=sp.height*scale;x=snap(x);y=snap(y);if(flip){ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(sp,0,0,w,h);ctx.restore()}else ctx.drawImage(sp,x,y,w,h)}
+function shadow(x,y,w){x=snap(x);y=snap(y);ctx.fillStyle="rgba(36,32,58,.28)";ctx.fillRect(Math.round(x-w/2),y-1,w,2);ctx.fillRect(Math.round(x-w/2+2),y-2,w-4,4)}
+function drawWorld(){
+  const t=T,title=mode==="title";
+  const cx=title?Math.sin(t*.07)*26:P.x,cz=title?Math.cos(t*.09)*26:P.z;
+  const mf_=v=>(v+OFF)*PPU,vx=snap(mf_(cx)-VW/2),vy=snap(mf_(cz)-VH/2);
+  ctx.fillStyle="#4f9a5a";ctx.fillRect(0,0,VW+1,VH+1);
+  {const ix=Math.floor(vx),iy=Math.floor(vy),w=Math.ceil(VW)+2,h=Math.ceil(VH)+2;ctx.drawImage(MAP,ix,iy,w,h,ix-vx,iy-vy,w,h)}
+  const sx=wx=>mf_(wx)-vx,sy=wz=>mf_(wz)-vy;
+  // altar crystal
+  const ab=Math.round(Math.sin(t*3)*2);put(CRYS,sx(ALTAR.x)-3,sy(ALTAR.z)-24+ab);
+  // gate portal
+  const open=S&&Object.keys(S.badges).length>=4;
+  if(open){for(let i=0;i<14;i++){const yy=sy(GATE.z)-28+i*2;ctx.fillStyle=((i+Math.floor(t*8))%3)?"#ffd23f":"#fff8e8";ctx.fillRect(sx(GATE.x)-14,yy,28,1)}}
+  else{ctx.fillStyle="rgba(36,32,58,.35)";ctx.fillRect(sx(GATE.x)-14,sy(GATE.z)-28,28,28)}
+  // fountain sparkle
+  if(Math.floor(t*4)%2){ctx.fillStyle="#fff8e8";ctx.fillRect(sx(0)-1,sy(0)-17,2,2)}
+  const ents=[];
+  for(const n of NPC)ents.push({z:n.z,f:()=>{const done=S&&S.badges[n.k],b=done?0:Math.floor(t*2+n.x)%2;shadow(sx(n.x),sy(n.z),12);put(n.spr,sx(n.x)-8,sy(n.z)-15-b);
+    if(done){const X=Math.round(sx(n.x)),Y=Math.round(sy(n.z))-25;ctx.fillStyle="#24203a";ctx.fillRect(X-5,Y-1,11,9);ctx.fillStyle="#ffd23f";ctx.fillRect(X-4,Y,9,7);ctx.fillStyle="#24203a";for(const[dx,dy]of[[-2,3],[-1,4],[0,5],[1,4],[2,3],[3,2]])ctx.fillRect(X+dx,Y+dy-1,1,1)}}});
+  if(!title){
+    const lm=leadMon();
+    if(lm)ents.push({z:P.fz,f:()=>{const sp=monSprite(lm.id),hop=P.moving?Math.abs(Math.sin(t*9))*4:(Math.floor(t*2)%2);shadow(sx(P.fx),sy(P.fz),10);put(sp,sx(P.fx)-sp.width/2,sy(P.fz)-sp.height-hop+1,P.x<P.fx)}});
+    ents.push({z:P.z,f:()=>{const sp=PL[P.dir],b=P.moving?(Math.floor(P.walk*3)%2):0;shadow(sx(P.x),sy(P.z),12);put(sp,sx(P.x)-8,sy(P.z)-15-b,P.dir==="side"&&P.flip)}});
+  }
+  ents.sort((a,b)=>a.z-b.z);for(const e of ents)e.f();
+  // trees in front of player re-drawn
+  if(!title)for(const tr of TREEPOS){if(tr.z>P.z&&tr.z-P.z<2.2&&Math.abs(tr.x-P.x)<1.6)put(tr.s,sx(tr.x)-tr.s.width/2,sy(tr.z)-tr.s.height+2)}
+}
+
+/* =========================================================
+   7) การต่อสู้
+   ========================================================= */
+const BG={samas:["#bfe6ff","#8fd878","#5cb04e"],sara:["#d8ecf4","#b5d3e0","#8fb3c4"],pay:["#ffe8c8","#f3c992","#d09a4a"],nik:["#efe2ff","#d8c3f0","#a77ad6"]};
+function encounter(zone){const pool=Object.values(ROOTS).filter(r=>r.z===zone);const d=pick(pool);flashTo(()=>startBattle(d.id,zone,false))}
+function flashTo(cb){const f=$("flash");f.style.opacity=1;keys.clear();mode="trans";setTimeout(()=>{cb();f.style.opacity=0},260)}
+function startBattle(foeId,zone,boss){musicPlay(boss?"boss":"battle");
+  const nb=Object.keys(S.badges).length,top=topLv();
+  // บอสเลเวลสูงกว่าภูตตัวที่เก่งที่สุดของเราเสมอ (+3 ถึง +6 ตามจำนวนเหรียญ) · ภูตป่าเลเวลไล่ตามเรามาห่าง ๆ
+  const lv=boss?Math.max(8+nb*2,top+3+nb):Math.min(LV_MAX,Math.max(1+Math.floor(RND()*3)+nb,Math.round(top*.7)+Math.floor(RND()*3))),
+    fmax=boss?Math.min(18,7+Math.floor(lv/8)):3+Math.floor(lv/20);
+  BT={foe:{id:foeId,hp:fmax,max:fmax,lv},zone,boss,anim:[],parts:[],orb:null,foeScale:1,t0:T+.2,dizzy:{}};
+  mode="battle";keys.clear();$("hud").classList.add("hide");$("bui").classList.remove("hide");
+  S.dex[foeId]=S.dex[foeId]||.5;renderInfo();const F=DEF(foeId);
+  say(boss?`${ZONES[zone].bn} ส่ง <b>${esc(F.n)}</b> ออกมา! ตอบให้ถูกเพื่อเอาชนะเจ้าสำนัก`:`ภูตป่า <b>${esc(F.n)}</b> ปรากฏตัว!`,[["▶ ต่อไป",()=>menu(),1]]);
+}
+function renderInfo(){const f=BT.foe,F=DEF(f.id),m=leadMon(),Md=m&&DEF(m.id);
+  $("iFoe").innerHTML=`<div class="nm">${esc(F.n)}<span class="el">${EL[F.el]}</span><span class="lv">${BT.boss?"เจ้าสำนัก":"ภูตป่า"} Lv ${f.lv}</span></div><div class="row">HP<div class="hpb"><i style="width:${f.hp/f.max*100}%;background:${f.hp/f.max<.35?"#e5482f":"#ffd23f"}"></i></div></div>`;
+  $("iMe").innerHTML=m?`<div class="nm">${esc(Md.n)}<span class="el">${EL[Md.el]}</span><span class="lv">${(Md.stage||1)>1?`ร่าง ${Md.stage} · `:""}${lvTxt(m)}</span></div><div class="row" style="color:#5cc45a">HP<div class="hpb"><i style="width:${m.hp/maxHp(m)*100}%;background:${m.hp/maxHp(m)<.35?"#e5482f":"#5cc45a"}"></i></div><span style="color:#fff8e8">${m.hp}/${maxHp(m)}</span></div>`:""}
+let OPTS=[];
+function say(html,opts){$("bmsg").innerHTML=html;OPTS=opts;$("bopts").innerHTML=opts.map((o,i)=>`<button data-i="${i}" class="${o[2]===1?"main":""}" ${o[3]?"disabled":""}><span class="k">${i+1}</span>${o[0]}</button>`).join("");
+  $("bopts").querySelectorAll("button").forEach(b=>b.onclick=()=>{const o=OPTS[+b.dataset.i];if(o&&!o[3]&&!BT.busy)o[1]()})}
+function battleKey(k){if(BT&&BT.busy)return;const n=+k;if(n>=1&&n<=OPTS.length){const o=OPTS[n-1];if(!o[3])o[1]()}else if((k==="enter"||k===" ")&&OPTS.length===1)OPTS[0][1]()}
+function menu(){const m=leadMon(),F=DEF(BT.foe.id);
+  say(`จะให้ <b>${esc(DEF(m.id).n)}</b> ทำอะไรดี?<small>ตอบถูก = โจมตี · ตอบผิด = ${esc(F.n)} โจมตีกลับ</small>`,[
+   ["สู้ด้วยคำถาม",()=>ask("atk"),1],["โยนลูกแก้วอักษร",()=>ask("catch"),0,BT.boss],["สลับภูต",()=>swapMenu(),0,team().filter(x=>x.hp>0).length<2],["หนี",()=>flee(),0,BT.boss]])}
+function meaningQ(id){const D=DEF(id),others=shuffle(Object.values(ROOTS).filter(r=>r.m!==D.m)).slice(0,3).map(r=>r.m);return{q:`“${D.n}” แปลว่าอะไร`,c:[D.m,...others],x:`${D.n} แปลว่า ${D.m}`}}
+/* สุ่มคำถามแบบไม่ซ้ำ: ใช้ "ถุงคำถาม" หยิบออกทีละข้อจนหมดถุงแล้วค่อยสับใหม่ ข้อที่เพิ่งถามจะถูกย้ายไปท้ายถุง */
+const BAGS={},RECENT=[];
+function remember(k){RECENT.push(k);if(RECENT.length>14)RECENT.shift()}
+function fromBag(key,n){let b=BAGS[key];if(!b||!b.length){b=shuffle([...Array(n).keys()]);b.sort((x,y)=>RECENT.includes(key+":"+x)-RECENT.includes(key+":"+y));BAGS[key]=b}const i=b.shift();remember(key+":"+i);return i}
+function bankQ(zone){const q=BANK[zone][fromBag(zone,BANK[zone].length)];return{q:q.q||`${q.p[0]} + ${q.p[1]} = ?`,c:q.c,x:q.x}}
+function reverseQ(zone){const pool=Object.values(ROOTS).filter(r=>r.z===zone);const R=pool[fromBag("rv"+zone,pool.length)];
+  const others=shuffle(Object.values(ROOTS).filter(r=>r.m!==R.m&&r.n!==R.n)).slice(0,3).map(r=>r.n);return{q:`รากศัพท์ใดแปลว่า “${R.m}”`,c:[R.n,...others],x:`${R.n} แปลว่า ${R.m}`}}
+function ask(kind){const f=BT.foe,F=DEF(f.id);let q;
+  if(kind==="catch")q=F.fused?{q:`“${F.n}” หลอมจากรากศัพท์คู่ใด`,c:[`${ROOTS[F.f.a].n} + ${ROOTS[F.f.b].n}`,...shuffle(FUS.filter(x=>x!==F.f)).slice(0,3).map(x=>`${ROOTS[x.a].n} + ${ROOTS[x.b].n}`)],x:`${F.n} = ${ROOTS[F.f.a].n} + ${ROOTS[F.f.b].n}`}:meaningQ(f.id);
+  else{const r=RND();BT.asked=BT.asked||{};
+    if(!BT.boss&&!F.fused&&!BT.asked.mean&&r<.3){q=meaningQ(f.id);BT.asked.mean=1;remember("m:"+f.id)}
+    else if(r<.5&&BT.last!=="rv"){q=reverseQ(BT.zone);BT.last="rv"}
+    else{q=bankQ(BT.zone);BT.last="bk"}}
+  const ord=shuffle([0,1,2,3].slice(0,q.c.length));BT.q={...q,kind,ord};
+  say(`${kind==="catch"?"<b>ลูกแก้วอักษร:</b> ตอบให้ถูกเพื่อจับ! ":""}${esc(q.q)}`,ord.map(ci=>[esc(q.c[ci]),()=>answer(ci)]))}
+function answer(ci){const q=BT.q,ok=ci===0;
+  $("bopts").querySelectorAll("button").forEach((b,i)=>{b.disabled=true;const c=q.ord[i];if(c===0)b.classList.add("ok");else if(c===ci)b.classList.add("bad")});
+  const m=leadMon(),Md=DEF(m.id),F=DEF(BT.foe.id);
+  if(q.kind==="atk"){
+    if(ok){beep("ok");const adv=ADV[Md.el]&&ADV[Md.el].includes(F.el),dmg=(Md.fused||(Md.stage||1)>=3?2:1)*(adv?2:1)+myPow(m);BT.busy=1;
+      anim("me",()=>{hit("foe",dmg);BT.busy=0;renderInfo();const txt=`ถูกต้อง! <b>${esc(Md.n)}</b> โจมตี −${dmg}${adv?" <b>ได้เปรียบธาตุ!</b>":""}<small>${esc(q.x)}</small>`;
+        if(BT.foe.hp<=0){BT.foeFaint=T;say(txt,[["▶ ต่อไป",()=>win(),1]])}else say(txt,[["▶ ต่อไป",()=>menu(),1]])})}
+    else{beep("bad");foeTurn(`ยังไม่ถูก คำตอบคือ “${esc(q.c[0])}”<small>${esc(q.x)}</small>`)}
+  }else{
+    if(ok){beep("ok");BT.busy=1;throwOrb(()=>{const f=BT.foe,chance=.45+.5*(1-f.hp/f.max);
+        if(RND()<chance){beep("catch");BT.busy=0;caught()}else{BT.orb=null;BT.foeScale=1;BT.busy=0;foeTurn(`ตอบถูก แต่ ${esc(F.n)} ดิ้นหลุดจากลูกแก้ว! (ทำให้มันอ่อนแรงก่อนจะจับง่ายขึ้น)`)}})}
+    else{beep("bad");foeTurn(`ยังไม่ถูก คำตอบคือ “${esc(q.c[0])}” ลูกแก้วพลาดเป้า!<small>${esc(q.x)}</small>`)}
+  }}
+function foeTurn(pre){const m=leadMon(),F=DEF(BT.foe.id);BT.busy=1;
+  const fd=foeDmg();setTimeout(()=>anim("foe",()=>{hit("me",fd);BT.busy=0;renderInfo();save();
+    if(m.hp<=0){const nx=leadMon();if(nx)say(`${pre}<br><b>${esc(F.n)}</b> โจมตี! <b>${esc(DEF(m.id).n)}</b> หมดแรง… ส่ง <b>${esc(DEF(nx.id).n)}</b> ลงสนามแทน`,[["▶ ต่อไป",()=>{BT.t0=T;renderInfo();menu()},1]]);
+      else say(`${pre}<br>ภูตทุกตัวหมดแรง! กลับไปพักที่น้ำพุกลางเมือง`,[["▶ ต่อไป",()=>lose(),1]])}
+    else say(`${pre}<br><b>${esc(F.n)}</b> โจมตีกลับ −${fd}`,[["▶ ต่อไป",()=>menu(),1]])}),400)}
+function hit(who,dmg){if(who==="foe"){BT.foe.hp=Math.max(0,BT.foe.hp-dmg);BT.hitFoe=T}else{const m=leadMon();m.hp=Math.max(0,m.hp-dmg);BT.hitMe=T}BT.dizzy[who]=T;smash(who==="foe"?dmg:1);BT.shake={t:T,p:who==="foe"?dmg:1};
+  for(let i=0;i<16;i++)BT.parts.push({who,vx:(RND()-.5)*90,vy:-RND()*90-20,t:T,c:pick(["#ffd23f","#fff8e8","#ff8a2a"])})}
+function anim(who,cb){BT.anim.push({who,t:T,cb,done:0});whoosh()}
+function throwOrb(cb){BT.orb={t:T,cb}}
+function swapMenu(){const opts=team().map(m=>[`${esc(DEF(m.id).n)} Lv ${m.lv} (${m.hp}/${maxHp(m)})`,()=>{const ix=S.mons.indexOf(m);S.mons.splice(ix,1);S.mons.unshift(m);BT.t0=T;renderInfo();foeTurn(`ส่ง <b>${esc(DEF(m.id).n)}</b> ลงสนาม!`)},0,m.hp<=0||m===leadMon()]);opts.push(["ยกเลิก",()=>menu()]);say("เลือกภูตที่จะส่งลงสนาม",opts)}
+function flee(){say("หนีออกมาได้อย่างปลอดภัย",[["▶ ต่อไป",()=>endBattle(),1]])}
+function caught(){const f=BT.foe,F=DEF(f.id);const m={id:f.id,lv:f.lv,hp:0};m.hp=maxHp(m);S.mons.push(m);S.dex[f.id]=1;save();
+  const where=S.mons.length<=4?"เข้าทีมแล้ว":"เก็บไว้ในคลังภูต (สลับเข้าทีมได้ที่เมนูทีม)";
+  say(`จับ <b>${esc(F.n)}</b> ได้แล้ว! ${where}<small>${esc(F.n)} แปลว่า ${esc(F.m)} · บันทึกลงสมุดภูตแล้ว</small>`,[["▶ เยี่ยม!",()=>endBattle(),1]])}
+function win(){BT.winT=T;musicPlay(null);if(!BT.boss)beep("win");const m=leadMon(),F=DEF(BT.foe.id),gain=lvUp(m,BT.boss?2:1);
+  if(BT.boss){S.badges[BT.zone]=1;save();beep("win");const n=Object.keys(S.badges).length;
+    say(`ชนะ ${esc(ZONES[BT.zone].bn)}! ได้รับ <b>เหรียญตรา${esc(ZONES[BT.zone].n)}</b> (${n}/4)${gain?` · <b>${esc(DEF(m.id).n)}</b> เลเวล +${gain} เป็น ${lvTxt(m)}`:""}${n>=4?"<small>ครบ 4 เหรียญแล้ว! ประตูลานประลองกลางเมืองเปิดแล้ว</small>":""}`,[["▶ ต่อไป",()=>afterWin(m),1]])}
+  else{save();say(`${esc(F.n)} หมดแรง! ${gain?`<b>${esc(DEF(m.id).n)}</b> เก่งขึ้นเป็น ${lvTxt(m)}`:`<b>${esc(DEF(m.id).n)}</b> อยู่ที่เลเวลสูงสุด Lv 100 แล้ว!`}<small>${evoReady(m)?"เอ๊ะ! ร่างกายของภูตกำลังเรืองแสง…":"อยากได้ภูตตัวนี้ ครั้งหน้าลองโยนลูกแก้วตอนมันเหลือ HP น้อย"}</small>`,[["▶ ต่อไป",()=>afterWin(m),1]])}}
+function afterWin(m){const e=m&&evoReady(m);if(!e)return endBattle();BT.foeFaint=BT.foeFaint||T;
+  const D=DEF(m.id),st=D.stage||1;beep("heal");
+  say(`<b>${esc(D.n)}</b> กำลังจะเปลี่ยนร่าง! (ร่าง ${st} → ${st+1})<small>ตอบพิธีเปลี่ยนร่างให้ถูกเพื่อปลุกพลัง</small>`,[["▶ เริ่มพิธี",()=>evoAsk(m,e),1],["ยังไม่เปลี่ยนร่าง",()=>endBattle()]])}
+function evoAsk(m,e){const ord=shuffle([0,1,2,3]);
+  say(`<b>พิธีเปลี่ยนร่าง</b> · ${esc(e.L)} + ${esc(e.R)} = ?<small>เติมคำให้ภูตโตขึ้น (${TYPEN[e.t]})</small>`,ord.map(ci=>[esc(e.c[ci]),()=>{
+    $("bopts").querySelectorAll("button").forEach((b,i)=>{b.disabled=true;if(ord[i]===0)b.classList.add("ok");else if(ord[i]===ci)b.classList.add("bad")});
+    if(ci!==0){beep("bad");setTimeout(()=>say(`ยังไม่ถูก คำที่ถูกคือ “${esc(e.w)}”<small>${esc(e.L)} + ${esc(e.R)} = ${esc(e.w)} · ${TYPEN[e.t]}<br>ภูตยังไม่เปลี่ยนร่าง ชนะครั้งหน้าจะได้ลองพิธีอีกครั้ง</small>`,[["▶ ต่อไป",()=>endBattle(),1]]),700);return}
+    beep("ok");const from=m.id;BT.busy=1;
+    setTimeout(()=>{$("bopts").innerHTML="";$("bmsg").innerHTML=`<b>${esc(DEF(from).n)}</b> กำลังเปลี่ยนร่าง…`;BT.evo={t:T,from,to:e.to,cb:()=>{
+      m.id=e.to;m.hp=maxHp(m);S.dex[e.to]=1;save();beep("win");BT.busy=0;renderInfo();const N=DEF(e.to),st=N.stage||2;const mean=N.mn||"";
+      say(`ยินดีด้วย! <b>${esc(DEF(from).n)}</b> เปลี่ยนร่างเป็น <b>${esc(N.n)}</b> (ร่าง ${st})<small>${esc(e.L)} + ${esc(e.R)} = ${esc(e.w)} · ${TYPEN[e.t]}${mean?` · แปลว่า ${esc(mean)}`:""}<br>${EVO[e.to]?`เลี้ยงต่อถึง Lv ${EVO[e.to].lv} จะเปลี่ยนร่างได้อีก!`:"นี่คือร่างสุดท้ายแล้ว"}</small>`,[["▶ เยี่ยม!",()=>endBattle(),1]])}}},600)}]))}
+function lose(){healAll();P.x=0;P.z=4;P.fx=0;P.fz=5;save();endBattle();toast("พักฟื้นที่น้ำพุแล้ว ลองใหม่อีกครั้ง!")}
+function endBattle(){musicPlay("world");flashTo(()=>{BT=null;mode="world";$("bui").classList.add("hide");$("hud").classList.remove("hide");renderHud();save()})}
+
+function hump(cx,base,w,h,col){ctx.fillStyle=col;for(let i=0;i<h;i++){const hw=Math.round(w*Math.sqrt(1-((h-i)/h)**2));ctx.fillRect(Math.round(cx-hw),Math.round(base-h+i),hw*2,1)}}
+function oval(cx,cy,rx,ry,col){ctx.fillStyle=col;for(let dy=-ry;dy<=ry;dy++){const hw=Math.round(rx*Math.sqrt(Math.max(0,1-(dy/ry)**2)));ctx.fillRect(Math.round(cx-hw),Math.round(cy+dy),hw*2,1)}}
+function drawBattle(){const sk=BT.shake,dur=sk?(sk.p>=2?.38:.26):0,on=sk&&T-sk.t<dur;
+  if(on){const k=1-(T-sk.t)/dur,amp=(sk.p>=2?5:3)*k;ctx.save();ctx.translate(Math.round((RND()*2-1)*amp*Z)/Z,Math.round((RND()*2-1)*amp*Z)/Z)}
+  drawBattle0();
+  if(on){ctx.restore();if(T-sk.t<.06){ctx.fillStyle="rgba(255,248,232,.35)";ctx.fillRect(0,0,VW,VH)}}}
+function drawBattle0(){
+  const b=BT,t=T,C=BG[b.zone]||BG.samas,port=VH>VW;
+  const horizon=Math.round(VH*(port?.24:.34));
+  ctx.fillStyle=C[0];ctx.fillRect(0,0,VW,horizon);
+  for(let i=0;i<4;i++){const x=((t*6+i*70)%(VW+60))-30,y=8+i%2*10;ctx.fillStyle="#fff8e8";ctx.fillRect(Math.round(x),y,22,4);ctx.fillRect(Math.round(x)+4,y-3,12,3)}
+  for(let i=0;i<6;i++)hump(i*VW/5,horizon+1,VW/7,VH*.08+(i%2)*6,C[2]);
+  ctx.fillStyle=C[1];ctx.fillRect(0,horizon,VW,VH-horizon);
+  for(let y=horizon+3;y<VH;y+=6)for(let x=(y/6%2)*4;x<VW;x+=8){ctx.fillStyle=C[2];ctx.fillRect(x,y,1,1)}
+  const FX=VW*(port?.7:.72),FY=VH*(port?.33:.45),MX=VW*(port?.3:.25),MY=VH*(port?.55:.72);
+  oval(FX,FY,port?34:38,port?7:8,"#24203a");oval(FX,FY-1,port?32:36,port?6:7,"#fff8e8");oval(FX,FY,port?30:34,port?5:6,C[2]);
+  oval(MX,MY,port?40:46,port?8:10,"#24203a");oval(MX,MY-1,port?38:44,port?7:9,"#fff8e8");oval(MX,MY,port?36:42,port?6:8,C[2]);
+  let fo=[0,0],mo=[0,0];
+  for(const a of b.anim){const k=(t-a.t)/.42;if(k>=1){if(!a.done){a.done=1;a.cb()}continue}const s=Math.sin(k*Math.PI);if(a.who==="me")mo=[(FX-MX)*.35*s,(FY-MY)*.35*s];else fo=[(MX-FX)*.35*s,(MY-FY)*.35*s]}
+  b.anim=b.anim.filter(a=>!a.done);
+  const hf=b.hitFoe&&t-b.hitFoe<.4,hm=b.hitMe&&t-b.hitMe<.4;
+  const F=b.foe,fsp=monSprite(F.id),scl=b.boss?4:3;let fs=scl*b.foeScale;
+  if(b.foeFaint)fs*=Math.max(0,1-(t-b.foeFaint)/.5);
+  const k0=Math.min(1,Math.max(0,(t-b.t0)/.5)),drop=(1-k0)*(1-k0)*VH*.5;
+  if(fs>.05){const w=fsp.width*fs,h=fsp.height*fs,bob=Math.floor(t*2.5)%2;const sp=hf&&Math.floor(t*16)%2?whiteOf(fsp):fsp;
+    put(sp,FX-w/2+fo[0]+(hf?(Math.floor(t*40)%2?2:-2):0),FY-h+3-drop-bob+fo[1]+(b.foeFaint?(t-b.foeFaint)*30:0),false,fs)}
+  let evoK=-1;if(b.evo){evoK=(t-b.evo.t)/2.4;if(evoK>=1&&!b.evo.done){b.evo.done=1;b.evo.cb()}if(evoK>=1.6)b.evo=null}
+  const m=leadMon();if(m){let msp=monSprite(m.id,true);if(evoK>=0&&evoK<1){const ph=Math.floor(evoK*evoK*28)%2;msp=whiteOf(monSprite(ph?b.evo.to:b.evo.from,true))}
+    if(evoK>=0&&evoK<1.6){for(let i=0;i<10;i++){const a=t*3+i*.63,r=30+Math.sin(t*5+i)*6;ctx.fillStyle=i%2?"#ffd23f":"#fff8e8";ctx.fillRect(Math.round(MX+Math.cos(a)*r),Math.round(MY-24+Math.sin(a)*r*.6),2,2)}}
+    const ms=(port?3:4)-(msp.height>21?1:0),w=msp.width*ms,h=msp.height*ms,sl=Math.min(1,Math.max(0,(t-b.t0)/.45)),sx=(1-sl)*(1-sl)*-VW*.6,
+    jump=b.winT&&t-b.winT<1.4?Math.abs(Math.sin((t-b.winT)*8))*14:0,bob=Math.floor(t*2.3+1)%2;const sp=hm&&Math.floor(t*16)%2&&evoK<0?whiteOf(msp):msp;
+    put(sp,MX-w/2+sx+mo[0]+(hm?(Math.floor(t*40)%2?2:-2):0),MY-h+4-bob-jump+mo[1],false,ms)}
+  // dizzy stars
+  for(const who of["foe","me"]){const d0=b.dizzy[who];if(!d0||t-d0>1.2||(who==="foe"&&b.foeFaint))continue;const X=who==="foe"?FX:MX,Y=(who==="foe"?FY-fsp.height*fs:MY-16*(port?3:4))-4;
+    for(let i=0;i<3;i++){const a=t*7+i*2.1,x=Math.round(X+Math.cos(a)*14),y=Math.round(Y+Math.sin(a)*4);ctx.fillStyle="#ffd23f";ctx.fillRect(x-1,y,3,1);ctx.fillRect(x,y-1,1,3)}}
+  // orb
+  if(b.orb){const o=b.orb,k=t-o.t;let x,y;
+    if(k<.6){const u=k/.6;x=MX+(FX-MX)*u;y=(MY-30)+(FY-12-(MY-30))*u-Math.sin(u*Math.PI)*VH*.25}else{x=FX;y=FY-8;b.foeScale=Math.max(0,1-(k-.6)/.3)}
+    const wob=k>1&&k<2.4?(Math.floor((k-1)*6)%2?2:-2):0;put(ORBS,x-8+wob,y-8,false,2);
+    if(k>=2.5&&!o.done){o.done=1;o.cb()}}
+  // particles
+  b.parts=b.parts.filter(p=>t-p.t<.6);for(const p of b.parts){const k=t-p.t,X=p.who==="foe"?FX:MX,Y=(p.who==="foe"?FY-20:MY-26);ctx.fillStyle=p.c;ctx.fillRect(Math.round(X+p.vx*k),Math.round(Y+p.vy*k+160*k*k),2,2)}
+}
+
+/* =========================================================
+   8) เมนู ทีม / สมุดภูต / หลอมรวม / ชนะ
+   ========================================================= */
+let modalClose=null;
+function modal(html,onClose){$("win").innerHTML=html;$("modal").classList.remove("hide");keys.clear();modalClose=()=>{$("modal").classList.add("hide");modalClose=null;if(onClose)onClose()};const c=$("win").querySelector(".close");if(c)c.onclick=modalClose}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal"&&modalClose)modalClose()});
+function mcard(m,i){const D=DEF(m.id),lead=i===0;return`<div class="mc${lead?" lead":""}"><img class="px" src="${thumb(m.id)}" alt=""><b>${esc(D.n)}</b><span>${lvTxt(m)} · ${EL[D.el]}${(D.stage||1)>1?` · ร่าง ${D.stage}`:""}</span>${EVO[m.id]?`<span style="color:#9fe3d6">${m.lv>=EVO[m.id].lv?"พร้อมเปลี่ยนร่าง! เป็นตัวนำแล้วชนะอีก 1 ครั้ง":`เปลี่ยนร่างที่ Lv ${EVO[m.id].lv}`}</span>`:""}<div class="hpb" style="width:90%"><i style="width:${m.hp/maxHp(m)*100}%"></i></div>${lead?"<span style=\"color:#ffd23f\">ตัวนำ</span>":`<button data-i="${i}">ให้เป็นตัวนำ</button>`}</div>`}
+function openTeam(){if(mode!=="world")return;const tm=team(),rest=S.mons.slice(4);
+  modal(`<h2>ทีมภูต</h2><p class="sub">ภูต 4 ตัวแรกคือทีมที่ลงสู้ กด “ให้เป็นตัวนำ” เพื่อย้ายขึ้นเป็นตัวแรก</p><div class="grid">${tm.map((m,i)=>mcard(m,i)).join("")}</div>
+   ${rest.length?`<h2 style="font-size:19px;margin-top:14px">คลังภูต (${rest.length})</h2><div class="grid">${rest.map((m,i)=>mcard(m,i+4)).join("")}</div>`:""}<button class="close" data-def>ปิด</button>`,renderHud);
+  $("win").querySelectorAll(".mc button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const m=S.mons.splice(i,1)[0];S.mons.unshift(m);save();openTeam()})}
+function openDex(){if(mode!=="world")return;const all=[...Object.keys(ROOTS),...FUS.map(f=>f.id),...Object.keys(EDEF)];const got=all.filter(id=>S.dex[id]===1).length;
+  modal(`<h2>สมุดภูต</h2><p class="sub">จับ หลอม หรืออีโวได้แล้ว ${got} จาก ${all.length} ตัว</p><div class="grid">${all.map((id,i)=>{const D=DEF(id),st=S.dex[id];
+    if(st===1)return`<div class="mc"><img class="px" src="${thumb(id)}" alt=""><b>${esc(D.n)}</b><span>${esc(D.m)}${D.mn?`<br>${esc(D.mn)}`:""}</span></div>`;
+    if(st)return`<div class="mc lock"><b>${esc(D.n)}</b><span>เคยเห็นแล้ว ยังจับไม่ได้</span></div>`;
+    return`<div class="mc lock"><b>${String(i+1).padStart(3,"0")} ???</b><span>${D.evo?`ภูตร่าง ${D.stage} (อีโว)`:D.fused?"ภูตร่างหลอม":ZONES[D.z].n}</span></div>`}).join("")}</div><button class="close" data-def>ปิด</button>`)}
+function have(id){return S.mons.some(m=>m.id===id)}
+function openFusion(){const rows=FUS.map(f=>{const A=ROOTS[f.a],B_=ROOTS[f.b],okA=have(f.a),okB=have(f.b),can=okA&&okB;const known=S.dex[f.id]===1;
+    return`<div class="rec${can?"":" na"}"><img class="px" src="${can||known?thumb(f.id):""}" alt="" style="${can||known?"":"visibility:hidden"}"><div class="w"><b>${esc(A.n)} + ${esc(B_.n)}</b>${known?` → ${esc(f.w)}`:""}<br>${can?"พร้อมหลอม":`ยังขาด ${[!okA&&A.n,!okB&&B_.n].filter(Boolean).join(" และ ")}`}</div>${can?`<button data-f="${esc(f.id)}">หลอม</button>`:""}</div>`}).join("");
+  modal(`<h2>แท่นหลอมรวม</h2><p class="sub">นำภูตรากศัพท์ 2 ตัวมารวมกันเป็นคำใหม่ ภูตร่างหลอมแข็งแรงกว่าและโจมตีแรงขึ้น 2 เท่า</p>${rows}<button class="close" data-def>ปิด</button>`);
+  $("win").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>fuseStep1(FUS.find(f=>f.id===b.dataset.f)))}
+function fuseStep1(f){const A=ROOTS[f.a],B_=ROOTS[f.b];const ord=shuffle(["samas","sara","pay","nik"]);
+  modal(`<h2>${esc(A.n)} + ${esc(B_.n)}</h2><p class="sub">ขั้นที่ 1: คู่นี้ต้องใช้หินเวทแบบใด</p><div class="chs">${ord.map(k=>`<button data-k="${k}">${STONE[k]}</button>`).join("")}</div><button class="close">ยกเลิก</button>`);
+  $("win").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const ok=b.dataset.k===f.t;$("win").querySelectorAll("[data-k]").forEach(x=>{x.disabled=true;if(x.dataset.k===f.t)x.classList.add("ok")});
+    if(ok){beep("ok");setTimeout(()=>fuseStep2(f),650)}else{b.classList.add("bad");beep("bad");$("win").querySelector(".sub").innerHTML=`ยังไม่ถูก คู่นี้คือ <b>${TYPEN[f.t]}</b> ลองหลอมใหม่อีกครั้งนะ`}})}
+function fuseStep2(f){const A=ROOTS[f.a],B_=ROOTS[f.b];const ord=shuffle([0,1,2,3]);
+  modal(`<h2>${esc(A.n)} + ${esc(B_.n)} = ?</h2><p class="sub">ขั้นที่ 2: เขียนคำที่ได้ให้ถูกต้อง (${TYPEN[f.t]})</p><div class="chs">${ord.map(i=>`<button data-i="${i}">${esc(f.c[i])}</button>`).join("")}</div><button class="close">ยกเลิก</button>`);
+  $("win").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const ok=b.dataset.i==="0";$("win").querySelectorAll("[data-i]").forEach(x=>{x.disabled=true;if(x.dataset.i==="0")x.classList.add("ok")});
+    if(!ok){b.classList.add("bad");beep("bad");$("win").querySelector(".sub").innerHTML=`ยังไม่ถูก คำที่ถูกคือ <b>${esc(f.w)}</b> ภูตยังอยู่ครบ ลองใหม่ได้`;return}
+    beep("catch");const take=id=>{const c=S.mons.filter(m=>m.id===id).sort((a,b)=>b.lv-a.lv)[0];S.mons.splice(S.mons.indexOf(c),1);return c};
+    const a=take(f.a),bb=take(f.b);const m={id:f.id,lv:Math.min(LV_MAX,Math.max(a.lv,bb.lv)+1),hp:0};m.hp=maxHp(m);S.mons.unshift(m);S.dex[f.id]=1;save();
+    setTimeout(()=>modal(`<div style="text-align:center"><img class="px" src="${thumb(f.id)}" alt="" style="width:154px;height:140px"><h2>หลอมสำเร็จ! ได้ภูต “${esc(f.w)}”</h2><p class="sub">${esc(A.n)} + ${esc(B_.n)} → ${esc(f.w)} · ${TYPEN[f.t]}<br>ภูตร่างหลอมเป็นตัวนำของทีมแล้ว</p></div><button class="close" data-def>เยี่ยม!</button>`,renderHud),700)})}
+function victory(){S.won=1;save();beep("win");const caught=Object.values(S.dex).filter(v=>v===1).length;
+  modal(`<div style="text-align:center"><h2 style="font-size:32px">ได้บัตรผ่าน FUSION DUEL!</h2><p class="sub">ชนะเจ้าสำนักครบ 4 สำนัก · สมุดภูต ${caught} ตัว · ภูตในทีม ${S.mons.length} ตัว</p>
+   <p>ตอนนี้เธอรู้จักรากศัพท์ วิธีสมาส และการสนธิทั้งสามแบบแล้ว ไปดวลการ์ดคำสมาสกับเพื่อนต่อได้เลย</p>
+   <a href="https://amarinkhaengkhetkan-boop.github.io/Samas-fusion-duel/" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;background:#e5482f;color:#fff8e8;border:3px solid #fff8e8;padding:10px 22px;text-decoration:none;font-size:19px">ไปเกมการ์ด FUSION DUEL ▶</a></div><button class="close" data-def>เล่นต่อในโลกภูต</button>`)}
+function renderHud(){$("badges").innerHTML=Object.keys(ZONES).map(k=>`<span class="bd${S.badges[k]?" on":""}" title="${ZONES[k].n}"></span>`).join("");renderLead()}
+function renderLead(){const m=leadMon()||team()[0];if(!m)return;const D=DEF(m.id);$("lead").innerHTML=`<img class="px" src="${thumb(m.id)}" alt=""><div><b>${esc(D.n)}</b> Lv ${m.lv}<div class="hpb"><i style="width:${m.hp/maxHp(m)*100}%"></i></div></div>`}
+
+/* =========================================================
+   9) เริ่มเกม
+   ========================================================= */
+function enterWorld(){mode="world";musicPlay("world");renderMusBtn();$("title").classList.add("hide");$("hud").classList.remove("hide");$("joy").classList.toggle("hide",!touch);$("abtn").classList.toggle("hide",!touch);
+  P.x=S.pos.x;P.z=S.pos.z;P.fx=P.x;P.fz=P.z-1.4;renderHud();toast("เดินในพงหญ้าสูงเพื่อเจอภูตป่า")}
+$("tNew").onclick=()=>{beep("ok");const st=["utok","akkhi","chiwa"];
+  modal(`<h2>เลือกภูตคู่ใจตัวแรก</h2><p class="sub">ภูตทุกตัวคือรากศัพท์ภาษาบาลี–สันสกฤต</p><div class="grid">${st.map(id=>{const D=ROOTS[id];return`<div class="mc"><img class="px" src="${thumb(id)}" alt=""><b>${D.n}</b><span>แปลว่า ${D.m} · ธาตุ${EL[D.el]}</span><button data-s="${id}">เลือก ${D.n}</button></div>`}).join("")}</div>`);
+  $("win").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S=newState(b.dataset.s);healAll();save();$("modal").classList.add("hide");modalClose=null;enterWorld()})};
+$("tCont").onclick=()=>{S=load();if(!S)return;enterWorld()};
+if(load())$("tCont").classList.remove("hide");
+S=load()||newState("utok");
+
+function frame(ts){const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;T+=dt;
+  if(mode==="world"&&$("modal").classList.contains("hide"))updateWorld(dt);
+  if(mode==="battle"&&BT)drawBattle();else drawWorld();
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+}
+</script>
+</body>
+</html>
